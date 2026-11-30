@@ -30,3 +30,16 @@ class PublicationTests(unittest.TestCase):
             rows=json.loads((data/group['file']).read_text())
             self.assertTrue(rows)
             self.assertTrue(all(row[1]==group['label'] for row in rows))
+
+    def test_region_requires_an_assessed_range_for_the_exact_population(self):
+        data = ROOT/'web/data'
+        cfg = json.loads((ROOT/'web/config.json').read_text())
+        groups = json.loads((data/'index.json').read_text())['groups']
+        rows = [r for g in groups for r in json.loads((data/g['file']).read_text())]
+        salmon = next(r for r in rows if r[0] == 'Atlantic Salmon' and r[4] == 'Inner Bay of Fundy population')
+        self.assertTrue(match(salmon, {'region':'Nova Scotia'}, cfg))
+        self.assertFalse(match(salmon, {'region':'British Columbia'}, cfg))
+        ferret = next(r for r in rows if r[0] == 'Black-footed Ferret')
+        self.assertEqual(ferret[9], 'Historical range of occurrence')
+        self.assertFalse(match(ferret, {'region':'Alberta'}, cfg))
+        self.assertFalse(match(salmon[:8], {'region':'Nova Scotia'}, cfg))

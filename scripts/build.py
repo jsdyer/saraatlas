@@ -15,6 +15,8 @@ def link(url,text):return f'<a href="{esc(url)}">{esc(text)}</a>'
 def fmt(value):return f'{value:,}' if isinstance(value,int) else str(value)
 def read(path):return json.loads(path.read_bytes())
 def match(row,p,c):
+    if p.get('region') and (len(row) < 10 or row[9] != 'Range of occurrence' or p['region'] not in row[8].split(', ')):
+        return False
     return (not p.get('group') or row[1]==p['group']) and (not p.get('facet') or str(row[c['facetIndex']]).casefold()==p['facet'].casefold()) and all(w in ' '.join(map(str,row)).casefold() for w in p.get('q','').casefold().split()) and (p.get('where') is None or row[p['where'][0]]==p['where'][1])
 
 def highlights(rows,c):
@@ -75,11 +77,18 @@ def build(root=ROOT):
         selected=[r for r in allrows if match(r,p,c)]
         if not selected:raise ValueError('Empty example: '+p['slug'])
         intro=highlights(selected,c)
-        query={k:p[k] for k in ['group','facet','q'] if p.get(k)}
+        if p.get('region'):
+            from collections import Counter
+            counts = Counter(r[1] for r in selected)
+            statuses = ', '.join(f'{count} {label}' for label, count in sorted(counts.items()))
+            intro = (f'{len(selected)} Schedule 1 entries match a COSEWIC 2025 assessed range including '
+                     f'{p["region"]}. Federal status counts are {statuses}.')
+        query={k:p[k] for k in ['group','facet','q','region'] if p.get(k)}
         if p.get('where'):query['extra']=p['where'][1]
         if p.get('facet') and selected:query['facet']=selected[0][c['facetIndex']]
         url=base+('?'+urlencode(query) if query else '')
         columns=[0]+[i for i in c['show'] if i and i not in [10,11] and i!=c.get('detailFile')][:6]
+        if p.get('region'): columns = [0, 1, 2, 3, 4, 8]
         table='<div class="scroll"><table><thead><tr>'+''.join('<th>'+esc(c['columns'][i])+'</th>' for i in columns)+'</tr></thead><tbody>'
         for row in selected[:25]:
             table+='<tr>'+''.join('<td>'+esc(fmt(row[i]) if row[i] not in ('',None) else '—')+'</td>' for i in columns)+'</tr>'

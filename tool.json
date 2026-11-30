@@ -1,7 +1,7 @@
 {
   "id": "saraatlas",
   "title": "SARA Atlas",
-  "description": "Search the federal list of species at risk by common name, scientific name, population, taxon and legal status.",
+  "description": "Search federally listed species by legal status, taxon and population. Filter matching COSEWIC assessment ranges by province, territory or ocean.",
   "category": "places",
   "icon": "map",
   "tags": [
@@ -18,7 +18,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Schedule 1 of the Species at Risk Act and matched Parks Canada assessment records."
+    "detail": "Schedule 1, Parks Canada assessment records and COSEWIC’s 2025 national range tables."
   },
   "result_directory": {
     "path": "results/",

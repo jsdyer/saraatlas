@@ -24,6 +24,11 @@ try:
         if page.locator('#rows details').count():
             page.locator('#rows summary').first.click()
             expect(page.locator('#rows details table tbody tr').first).to_be_visible()
+        page.locator('#region').select_option('Nunavut')
+        expect(page.locator('#rows li').first).to_contain_text('Nunavut')
+        assert 'region=Nunavut' in page.url
+        page.reload()
+        expect(page.locator('#region')).to_have_value('Nunavut')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         (ROOT/'browser-checks').mkdir(exist_ok=True)
         page.screenshot(path=str(ROOT/'browser-checks/mobile.png'))

@@ -2,7 +2,7 @@
   "id": "saraatlas",
   "name": "SARA Atlas",
   "searchTitle": "Canadian species at risk on Schedule 1",
-  "description": "Search the federal list of species at risk by common name, scientific name, population, taxon and legal status.",
+  "description": "Search federally listed species by legal status, taxon and population. Filter matching COSEWIC assessment ranges by province, territory or ocean.",
   "creator": "Department of Justice Canada and Parks Canada",
   "sources": [
     [
@@ -16,9 +16,13 @@
     [
       "DFO aquatic species at risk map",
       "https://www.dfo-mpo.gc.ca/species-especes/sara-lep/map-carte/index-eng.html"
+    ],
+    [
+      "COSEWIC 2025 national wildlife assessment ranges",
+      "https://www.canada.ca/en/environment-climate-change/services/species-risk-public-registry/publications/canadian-wildlife-species-risk-2025.html"
     ]
   ],
-  "note": "Each entry preserves the population or subspecies named in the Act. A COSEWIC assessment is shown only for a unique scientific-name and common-name/population match in the Parks Canada export. Federal legal status and the scientific assessment have separate fields.",
+  "note": "Each entry preserves the population or subspecies named in the Act. A COSEWIC assessment is shown only for a unique scientific-name and common-name/population match in the Parks Canada export. Federal legal status and the scientific assessment have separate fields. Geographic filters use the COSEWIC 2025 national report and exclude historical ranges. A blank range means the legal entry could not be matched uniquely. Ranges use the assessment’s geography and do not describe a provincial legal designation.",
   "columns": [
     "Common name",
     "Schedule 1 status",
@@ -27,7 +31,9 @@
     "Population or designation",
     "Matched COSEWIC assessment",
     "Assessment date",
-    "Legal taxon"
+    "Legal taxon",
+    "COSEWIC 2025 geographic range",
+    "Range type in the report"
   ],
   "groupLabel": "Statuses",
   "facetIndex": 2,
@@ -37,7 +43,9 @@
     3,
     4,
     5,
-    6
+    6,
+    8,
+    9
   ],
   "defaultGroup": "",
   "allowAll": true,
@@ -62,6 +70,21 @@
       "group": "Special Concern",
       "q": "",
       "facet": "Mammals"
+    },
+    {
+      "slug": "ontario-species-at-risk",
+      "title": "Federally listed species with an assessed range in Ontario",
+      "region": "Ontario"
+    },
+    {
+      "slug": "nunavut-species-at-risk",
+      "title": "Federally listed species with an assessed range in Nunavut",
+      "region": "Nunavut"
+    },
+    {
+      "slug": "nova-scotia-species-at-risk",
+      "title": "Federally listed species with an assessed range in Nova Scotia",
+      "region": "Nova Scotia"
     }
   ],
   "related": [
@@ -80,9 +103,10 @@
   ],
   "inputs": {
     "law": "https://laws-lois.justice.gc.ca/eng/XML/S-15.3.xml",
-    "assessments": "https://www.pc.gc.ca/apps/bos/CSV/BOSQ1_E.csv"
+    "assessments": "https://www.pc.gc.ca/apps/bos/CSV/BOSQ1_E.csv",
+    "ranges": "https://www.canada.ca/en/environment-climate-change/services/species-risk-public-registry/publications/canadian-wildlife-species-risk-2025.html"
   },
-  "sourceLine": "Schedule 1 of the Species at Risk Act and matched Parks Canada assessment records.",
+  "sourceLine": "Schedule 1, Parks Canada assessment records and COSEWIC’s 2025 national range tables.",
   "directoryTitle": "Canadian species by legal status and taxon",
   "cron": "43 8 * * 2",
   "example": "caribou"

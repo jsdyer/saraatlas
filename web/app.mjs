@@ -65,12 +65,13 @@ async function main() {
   const [cfg,index] = await Promise.all([fetchJSON('config.json'),fetchJSON('data/index.json')]);
   options(group,index.groups.map(i=>i.label),cfg.allowAll?'All '+cfg.groupLabel.toLowerCase():'');
   const requested=params.get('group'); const defaults=cfg.defaultGroup;
-  const hasSearch=['q','facet','extra','scope'].some(k=>params.has(k));
+  const hasSearch=['q','facet','extra','scope','region'].some(k=>params.has(k));
   group.value=!requested&&cfg.allowAll&&hasSearch?'':index.groups.some(g=>g.label===requested)?requested:(index.groups.some(g=>g.label===defaults)?defaults:(cfg.allowAll?'':index.groups.at(-1).label));
   query.value=params.get('q')||'';
   function filter(updateURL) {
     page=0;
     const extra = $('extra')?.value;
+    const region = $('region').value;
     const near = $('radius')?.value;
     const lat = $('latitude')?.value, lon = $('longitude')?.value;
     if (near && (!lat || !lon)) {status.textContent='Enter latitude and longitude to search within this radius.'; output.replaceChildren(); found=[]; $('next').disabled=true; $('prev').disabled=true; return;}
@@ -81,10 +82,10 @@ async function main() {
       const a=Math.sin(rad(row[10]-Number(lat))/2)**2 + Math.cos(rad(Number(lat)))*Math.cos(rad(row[10]))*Math.sin(rad(row[11]-Number(lon))/2)**2;
       return 12742*Math.asin(Math.sqrt(Math.min(1,a)))<=Number(near);
     }
-    found=selectRows(rows,query.value,facet.value,cfg.facetIndex,r=>(!extra||r[cfg.extraFacet]===extra)&&inRadius(r));
+    found=selectRows(rows,query.value,facet.value,cfg.facetIndex,r=>(!extra||r[cfg.extraFacet]===extra)&&(!region || (r[9] === 'Range of occurrence' && r[8].split(', ').includes(region)))&&inRadius(r));
     if(updateURL) {
       const url=new URL(location.href);
-      for(const [key,val] of [['group',group.value],['facet',facet.value],['q',query.value.trim()],['extra',extra]]) {
+      for(const [key,val] of [['group',group.value],['facet',facet.value],['q',query.value.trim()],['extra',extra],['region',region]]) {
         if(val) url.searchParams.set(key,val); else url.searchParams.delete(key);
       }
       if(!group.value && cfg.allowAll) url.searchParams.set('scope','all'); else url.searchParams.delete('scope');
@@ -108,14 +109,20 @@ async function main() {
         const choices=[...new Set(rows.map(r=>r[cfg.extraFacet]).filter(Boolean))].sort();
         options($('extra'),choices,'All'); $('extra').value=choices.includes(selectedExtra)?selectedExtra:'';
       }
+      const rangeFilter = $('region');
+      const selected = updateURL ? rangeFilter.value : params.get('region');
+      const places = [...new Set(rows.filter(r => r[9] === 'Range of occurrence').flatMap(r => r[8].split(', ')))].sort();
+      options(rangeFilter, places, 'All assessed ranges');
+      rangeFilter.value = places.includes(selected) ? selected : '';
       filter(updateURL);
     } catch { if(seq===serial){ rows=[];found=[];status.textContent='Could not load these records. Choose another group or reload to retry.'; } }
   }
   group.addEventListener('change',()=>load());
   $('extra')?.addEventListener('change',()=>filter(true));
+  $('region').addEventListener('change',()=>filter(true));
   facet.addEventListener('change',()=>filter(true));
   $('form').addEventListener('submit',e=>{e.preventDefault();filter(true);});
-  $('clear').addEventListener('click',()=>{query.value='';facet.value='';if($('extra'))$('extra').value='';if($('radius'))$('radius').value='';filter(true);query.focus();});
+  $('clear').addEventListener('click',()=>{query.value='';facet.value='';$('region').value='';if($('extra'))$('extra').value='';if($('radius'))$('radius').value='';filter(true);query.focus();});
   for(const [id,step] of [['prev',-1],['next',1]]) $(id).addEventListener('click',()=>{page+=step;draw(cfg);status.focus();});
   await load(params.get('facet')||'',false,params.get('extra')||'');
 }
