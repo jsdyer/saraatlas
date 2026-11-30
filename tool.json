@@ -1,16 +1,27 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "saraatlas",
+  "title": "SARA Atlas",
+  "description": "Search the federal list of species at risk by common name, scientific name, population, taxon and legal status.",
+  "category": "places",
+  "icon": "map",
+  "tags": [
+    "Canada",
+    "wildlife",
+    "conservation",
+    "species",
+    "plants",
+    "populations"
+  ],
+  "url": "/saraatlas/",
+  "source": "https://github.com/jsdyer/saraatlas",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "snapshot",
+    "detail": "Schedule 1 of the Species at Risk Act and matched Parks Canada assessment records."
+  },
+  "result_directory": {
+    "path": "results/",
+    "title": "Canadian species by legal status and taxon"
   }
 }
