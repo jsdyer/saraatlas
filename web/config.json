@@ -1,8 +1,8 @@
 {
   "id": "saraatlas",
   "name": "SARA Atlas",
-  "searchTitle": "Canadian species at risk on Schedule 1",
-  "description": "Search federally listed species by legal status, taxon and population. Filter matching COSEWIC assessment ranges by province, territory or ocean.",
+  "searchTitle": "Explore species at risk in Canada by place and population",
+  "description": "Find Canadian animals, plants and other wildlife on the federal species at risk list. Compare populations, see what each status means and explore their reported ranges.",
   "creator": "Department of Justice Canada and Parks Canada",
   "sources": [
     [
@@ -22,7 +22,7 @@
       "https://www.canada.ca/en/environment-climate-change/services/species-risk-public-registry/publications/canadian-wildlife-species-risk-2025.html"
     ]
   ],
-  "note": "Each entry preserves the population or subspecies named in the Act. A COSEWIC assessment is shown only for a unique scientific-name and common-name/population match in the Parks Canada export. Federal legal status and the scientific assessment have separate fields. Geographic filters use the COSEWIC 2025 national report and exclude historical ranges. A blank range means the legal entry could not be matched uniquely. Ranges use the assessment’s geography and do not describe a provincial legal designation.",
+  "note": "Schedule 1 of the Species at Risk Act gives the federal legal status. The Committee on the Status of Endangered Wildlife in Canada (COSEWIC) assesses wildlife separately. Its recommendation can differ from the law. We show a Parks Canada assessment or a 2025 range only when names and population details give a unique match in the respective source. A range describes a broad area. It cannot confirm a local sighting or a provincial legal listing.",
   "columns": [
     "Common name",
     "Schedule 1 status",
@@ -85,6 +85,16 @@
       "slug": "nova-scotia-species-at-risk",
       "title": "Federally listed species with an assessed range in Nova Scotia",
       "region": "Nova Scotia"
+    },
+    {
+      "slug": "british-columbia-species-at-risk",
+      "title": "Federally listed wildlife with an assessed range in British Columbia",
+      "region": "British Columbia"
+    },
+    {
+      "slug": "killer-whale-populations",
+      "title": "Federal status of Canadian killer whale populations",
+      "q": "Killer Whale"
     }
   ],
   "related": [
@@ -109,5 +119,44 @@
   "sourceLine": "Schedule 1, Parks Canada assessment records and COSEWIC’s 2025 national range tables.",
   "directoryTitle": "Canadian species by legal status and taxon",
   "cron": "43 8 * * 2",
-  "example": "caribou"
+  "example": "caribou",
+  "meanings": {
+    "Endangered": "Faces imminent loss from Canada or extinction worldwide.",
+    "Threatened": "Likely to become endangered if the causes of decline continue.",
+    "Special Concern": "Could become threatened or endangered because of its traits and the threats it faces.",
+    "Extirpated": "Gone from the wild in Canada but still found elsewhere."
+  },
+  "examples": [
+    {
+      "label": "Why do orcas have different listings?",
+      "q": "Killer Whale"
+    },
+    {
+      "label": "Where does the monarch range extend?",
+      "q": "Monarch"
+    },
+    {
+      "label": "Compare caribou populations",
+      "q": "caribou"
+    },
+    {
+      "label": "Explore British Columbia",
+      "region": "British Columbia"
+    },
+    {
+      "label": "Explore Nova Scotia",
+      "region": "Nova Scotia"
+    },
+    {
+      "label": "What does extirpated mean?",
+      "q": "Black-footed Ferret"
+    }
+  ],
+  "aliases": {
+    "orca": "killer whale",
+    "orcas": "killer whale",
+    "monarch butterfly": "monarch",
+    "polar bears": "polar bear",
+    "killer whales": "killer whale"
+  }
 }

@@ -43,3 +43,16 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(ferret[9], 'Historical range of occurrence')
         self.assertFalse(match(ferret, {'region':'Alberta'}, cfg))
         self.assertFalse(match(salmon[:8], {'region':'Nova Scotia'}, cfg))
+
+    def test_region_chart_is_canonical_and_counts_only_matching_ranges(self):
+        from regions import chart
+        base = 'https://coolcode.ca/saraatlas/results/regions/'
+        self.assertIn(base, (ROOT/'dist/sitemap.xml').read_text())
+        self.assertIn('rel="canonical" href="'+base+'"', (ROOT/'dist/results/regions/index.html').read_text())
+        rows = [['Example','Endangered','Birds','','','','','','Alpha, Beta','Range of occurrence'],
+                ['Other','Endangered','Birds','','','','','','Gamma','Historical range of occurrence']]
+        html = chart(rows, {'meanings':{'Endangered':'Example'}}, {'period':'Sample'})
+        self.assertIn('place="Alpha"',html)
+        self.assertIn('place="Beta"',html)
+        self.assertNotIn('Gamma',html)
+        self.assertIn('place 1 of 2',html)

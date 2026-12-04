@@ -1,7 +1,7 @@
 {
   "id": "saraatlas",
   "title": "SARA Atlas",
-  "description": "Search federally listed species by legal status, taxon and population. Filter matching COSEWIC assessment ranges by province, territory or ocean.",
+  "description": "Find Canadian animals, plants and other wildlife on the federal species at risk list. Compare populations, see what each status means and explore their reported ranges.",
   "category": "places",
   "icon": "map",
   "tags": [
@@ -10,7 +10,13 @@
     "conservation",
     "species",
     "plants",
-    "populations"
+    "populations",
+    "endangered species",
+    "Species at Risk Act",
+    "COSEWIC",
+    "birds",
+    "mammals",
+    "orcas"
   ],
   "url": "/saraatlas/",
   "source": "https://github.com/jsdyer/saraatlas",
@@ -23,5 +29,19 @@
   "result_directory": {
     "path": "results/",
     "title": "Canadian species by legal status and taxon"
-  }
+  },
+  "use_cases": [
+    {
+      "path": "results/regions/",
+      "title": "Compare species at risk by province, territory and ocean"
+    },
+    {
+      "path": "results/british-columbia-species-at-risk/",
+      "title": "Federally listed wildlife with an assessed range in British Columbia"
+    },
+    {
+      "path": "results/killer-whale-populations/",
+      "title": "Federal status of Canadian killer whale populations"
+    }
+  ]
 }

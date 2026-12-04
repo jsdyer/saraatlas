@@ -1,5 +1,25 @@
-<h1>{{HEADING}}</h1><p class="intro">{{DESCRIPTION}}</p><p data-coolcode-commitments><small>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></small></p>
-<form id="form" role="search"><label>{{GROUP}}<select id="group"></select></label><label>{{FACET}}<select id="facet"></select></label><label>Search records<input id="query" type="search" placeholder="e.g. {{EXAMPLE}}"></label><label>Province, territory or ocean<select id="region"><option value="">All assessed ranges</option></select></label><!-- extra-control --><!-- distance-control --><div class="buttons"><button>Search</button><button type="button" class="secondary" id="clear">Clear</button></div></form>
-<p class="edition">{{SNAP}} · {{TOTAL}} records in this edition</p><noscript>Use the saved results below to read records with JavaScript off.</noscript>
-<h2>Matching records</h2><p id="status" aria-live="polite" tabindex="-1">Loading records…</p><ul class="results" id="rows"></ul><nav aria-label="Results pages"><button type="button" id="prev" disabled>Previous</button><button type="button" id="next" disabled>Next</button></nav>
-<h2>Saved results</h2>{{RESULTS}}<script type="module" src="./app.mjs"></script>
+<p class="kicker">SARA Atlas · Canada</p>
+<h1>Which species are at risk?</h1>
+<p class="intro">Canada’s Species at Risk Act (SARA) lists some populations separately. Try the killer whales to compare their listings.</p>
+<p data-coolcode-commitments><small>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></small></p>
+<nav id="examples" class="examples" aria-label="Try an example">{{EXAMPLES}}</nav>
+<p class="jump"><a href="./results/regions/">Compare provinces, territories and oceans on a chart →</a></p>
+<form id="form" role="search">
+<label>Name or keyword<input id="query" type="search" placeholder="Try salmon, orca or a scientific name"></label>
+<label>2025 assessed range<select id="region"><option value="">Anywhere in Canada</option></select></label>
+<label>Wildlife group<select id="facet"><option value="">All groups</option></select></label>
+<label>Federal status<select id="group"><option value="">All statuses</option></select></label>
+<div class="buttons"><button>Search</button><button type="button" class="secondary" id="clear">Clear</button><button type="button" class="secondary" id="surprise" disabled>Surprise me</button></div>
+</form>
+<small>Keywords search every field, including historical ranges. Use the range filter to explore a place.</small>
+<noscript>Open the <a href="./results/">saved lists</a> or <a href="./results/regions/">regional chart</a> to explore without JavaScript.</noscript>
+<section id="matches" tabindex="-1">
+<h2 id="heading">Federal listings</h2>
+<p id="status" aria-live="polite" tabindex="-1">Loading records…</p>
+<p class="edition">{{SNAP}}</p><p id="range-note"></p>
+<div id="statuses" aria-label="Filter by federal status" role="group"></div>
+<details><summary>What the counts and places mean</summary><p id="coverage"></p><a href="./results/regions/">Compare regions</a> · <a href="#sources">Check sources</a></details>
+<p class="buttons"><a id="share" href="#matches">Link to this selection</a> · <a href="#examples">Try another example</a></p>
+<ul class="results" id="rows"></ul><nav aria-label="Results pages"><button type="button" id="prev" disabled>Previous</button><button type="button" id="next" disabled>Next</button></nav>
+</section>
+<h2>Browse saved lists</h2>{{RESULTS}}<script type="module" src="./app.mjs"></script>

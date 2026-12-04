@@ -15,3 +15,16 @@ export function sourceLink(value) {
     return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password ? url.href : '';
   } catch { return ''; }
 }
+
+export function places(row) {
+  return row[9] === 'Range of occurrence' && row[8] ? row[8].split(', ') : [];
+}
+
+export function selection(rows, {q='', facet='', region='', group=''}, aliases={}) {
+  const key = fold(q.trim());
+  const term = Object.hasOwn(aliases, key) ? aliases[key] : q;
+  const pool = selectRows(rows,term,facet,2,r => !region || places(r).includes(region));
+  const counts = new Map();
+  for (const r of pool) counts.set(r[1], (counts.get(r[1]) || 0) + 1);
+  return {counts, total:pool.length, found:pool.filter(r => !group || r[1] === group)};
+}

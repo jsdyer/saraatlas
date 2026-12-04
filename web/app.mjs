@@ -1,129 +1,139 @@
-import {selectRows, sourceLink} from './model.mjs';
-const base = new URL('./', import.meta.url);
+import {places, selection, sourceLink} from './model.mjs';
 const $ = id => document.getElementById(id);
-const group = $('group'), facet = $('facet'), query = $('query'), output = $('rows'), status = $('status');
-const params = new URLSearchParams(location.search);
-let rows = [], found = [], page = 0, serial = 0;
-const take = 20;
-const cached = new Map();
+const keys = ['q','region','facet','group'];
+const fields = Object.fromEntries(keys.map(k => [k, $(k === 'q' ? 'query' : k)]));
+const status = $('status'), output = $('rows'), take = 20;
+const el = (tag,text,cls) => {
+  const n = document.createElement(tag);
+  if (text !== undefined) n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
+};
+function link(label,href) {
+  const a = el('a',label); a.href = href; return a;
+}
+async function read(path) {
+  const res = await fetch(new URL(path,import.meta.url));
+  if (!res.ok) throw Error(path);
+  return res.json();
+}
+function card(row,cfg) {
+  const [name,legal,kind,latin,pop,assessment,date,,area,type] = row;
+  const item = el('li');
+  item.dataset.status = legal;
+  item.append(el('span',legal,'badge'), el('h3',name));
+  if (pop && pop !== 'Whole listed entry') item.append(el('strong',pop));
+  item.append(el('p',kind+' · '+latin,'edition'));
+  const historical = type === 'Historical range of occurrence';
+  const range = el('p');
+  range.append(el('strong',historical?'Historical range only. ':area?'Reported range. ':'Range unavailable. '),
+    area || 'No unique match in the 2025 range tables.');
+  item.append(range);
+  if (fields.region.value || fields.group.value || fields.facet.value) {
+    const related = new URLSearchParams({q:name});
+    item.append(link('Find all listings for '+name,'?'+related+'#matches'));
+  }
+  const details = el('details');
+  details.append(el('summary','Assessment and sources'));
+  details.append(el('p','Federal listing · '+legal+'. '+cfg.meanings[legal]));
+  details.append(el('p',assessment ? 'Separate scientific assessment · '+assessment+(date?' · '+date:'') :
+    'No unique assessment match in the Parks Canada file. The federal listing still applies to this entry.'));
+  const sources = el('p','Look for '+latin+' in ');
+  for (const [i,label] of [[0,'Schedule 1'],[3,'2025 ranges'],[1,'Parks Canada assessments']]) {
+    const url = sourceLink(cfg.sources[i][1]);
+    if (url) sources.append(i?' · ':'',link(label,url));
+  }
+  details.append(sources);
+  item.append(details);
+  return item;
+}
 
-async function fetchJSON(path) {
-  const response = await fetch(new URL(path, base));
-  if (!response.ok) throw new Error('Download failed');
-  return response.json();
-}
-function el(tag, text) {
-  const node = document.createElement(tag);
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
-function options(select, labels, first) {
-  select.replaceChildren();
-  if (first) select.add(new Option(first, ''));
-  for (const label of labels) select.add(new Option(label, label));
-}
-function field(dl, label, value) {
-  dl.append(el('dt', label), el('dd', String(value)));
-}
-function draw(cfg) {
-  output.replaceChildren();
-  for (const row of found.slice(page * take, (page + 1) * take)) {
-    const item = el('li'), title = el('h3', row[0]), details = el('dl');
-    for (const i of cfg.show) {
-      if (row[i] !== '' && row[i] != null) field(details, cfg.columns[i], row[i]);
-    }
-    item.append(title, details);
-    for (const [i,label] of cfg.links || []) {
-      const url = sourceLink(row[i]);
-      if (url) { const a=el('a', label); a.href=url; item.append(a, document.createTextNode(' ')); }
-    }
-    if (cfg.detailFile && row[cfg.detailFile]) {
-      const more=el('details'); more.append(el('summary',cfg.detailLabel));
-      more.addEventListener('toggle', async () => {
-        if (!more.open || more.dataset.loaded) return;
-        more.dataset.loaded='yes';
-        try {
-          const key = String(row[cfg.detailFile]);
-          const bucket = [...key].reduce((sum, c) => sum + c.codePointAt(0), 0) % 257;
-          const detail = (await fetchJSON('data/details/'+bucket+'.json'))[key];
-          const wrapper=el('div'); wrapper.className='scroll';
-          const table=el('table'), head=el('tr');
-          for (const label of cfg.detailColumns) head.append(el('th',label));
-          const thead=el('thead');
-          thead.append(head);const tbody=el('tbody');
-          for (const entry of detail) {const tr=el('tr');for (const val of entry) tr.append(el('td', val === null ? 'Unreported' : val));tbody.append(tr);}
-          table.append(thead,tbody);wrapper.append(table);more.append(wrapper);
-        } catch {delete more.dataset.loaded;more.append(el('p','Could not load this history. Reopen to retry.'));}
-      }); item.append(more);
-    }
-    output.append(item);
-  }
-  status.textContent = found.length ? found.length.toLocaleString('en-CA')+' matches · Showing '+(page*take+1)+'–'+Math.min((page+1)*take,found.length) : 'No matches. Try another search or change the filters.';
-  $('prev').disabled=page===0; $('next').disabled=(page+1)*take>=found.length;
-}
 async function main() {
-  const [cfg,index] = await Promise.all([fetchJSON('config.json'),fetchJSON('data/index.json')]);
-  options(group,index.groups.map(i=>i.label),cfg.allowAll?'All '+cfg.groupLabel.toLowerCase():'');
-  const requested=params.get('group'); const defaults=cfg.defaultGroup;
-  const hasSearch=['q','facet','extra','scope','region'].some(k=>params.has(k));
-  group.value=!requested&&cfg.allowAll&&hasSearch?'':index.groups.some(g=>g.label===requested)?requested:(index.groups.some(g=>g.label===defaults)?defaults:(cfg.allowAll?'':index.groups.at(-1).label));
-  query.value=params.get('q')||'';
-  function filter(updateURL) {
-    page=0;
-    const extra = $('extra')?.value;
-    const region = $('region').value;
-    const near = $('radius')?.value;
-    const lat = $('latitude')?.value, lon = $('longitude')?.value;
-    if (near && (!lat || !lon)) {status.textContent='Enter latitude and longitude to search within this radius.'; output.replaceChildren(); found=[]; $('next').disabled=true; $('prev').disabled=true; return;}
-    const rad = degree => degree * Math.PI / 180;
-    function inRadius(row) {
-      if (!near) return true;
-      if (!row[10] || !row[11]) return false;
-      const a=Math.sin(rad(row[10]-Number(lat))/2)**2 + Math.cos(rad(Number(lat)))*Math.cos(rad(row[10]))*Math.sin(rad(row[11]-Number(lon))/2)**2;
-      return 12742*Math.asin(Math.sqrt(Math.min(1,a)))<=Number(near);
-    }
-    found=selectRows(rows,query.value,facet.value,cfg.facetIndex,r=>(!extra||r[cfg.extraFacet]===extra)&&(!region || (r[9] === 'Range of occurrence' && r[8].split(', ').includes(region)))&&inRadius(r));
-    if(updateURL) {
-      const url=new URL(location.href);
-      for(const [key,val] of [['group',group.value],['facet',facet.value],['q',query.value.trim()],['extra',extra],['region',region]]) {
-        if(val) url.searchParams.set(key,val); else url.searchParams.delete(key);
-      }
-      if(!group.value && cfg.allowAll) url.searchParams.set('scope','all'); else url.searchParams.delete('scope');
-      history.replaceState(null,'',url);
-    }
-    draw(cfg);
+  const [cfg,index] = await Promise.all([read('config.json'),read('data/index.json')]);
+  const rows = (await Promise.all(index.groups.map(g => read('data/'+g.file)))).flat()
+    .sort((a,b)=>a[0].localeCompare(b[0]) || a[4].localeCompare(b[4]));
+  const statuses = Object.keys(cfg.meanings);
+  const names = [...new Set(rows.map(r=>r[0]))];
+  const regions = [...new Set(rows.flatMap(places))].sort();
+  const mapped = rows.filter(r=>places(r).length).length;
+  for (const [key,list] of [['group',statuses],['region',regions],['facet',[...new Set(rows.map(r=>r[2]))].sort()]]) {
+    for (const v of list) fields[key].add(new Option(v,v));
   }
-  async function load(selectedFacet='', updateURL=true, selectedExtra='') {
-    const seq=++serial;
-    status.textContent='Loading records…'; output.replaceChildren(); $('prev').disabled=true; $('next').disabled=true;
-    try {
-      const list=index.groups.filter(g=>!group.value||g.label===group.value);
-      const data=await Promise.all(list.map(async g=>{
-        if(!cached.has(g.file)) cached.set(g.file,await fetchJSON('data/'+g.file));
-        return cached.get(g.file);
-      }));
-      if(seq!==serial)return;
-      rows=data.flat(); const values=[...new Set(rows.map(r=>String(r[cfg.facetIndex]??'')).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
-      options(facet,values,'All'); facet.value=values.includes(selectedFacet)?selectedFacet:'';
-      if ($('extra')) {
-        const choices=[...new Set(rows.map(r=>r[cfg.extraFacet]).filter(Boolean))].sort();
-        options($('extra'),choices,'All'); $('extra').value=choices.includes(selectedExtra)?selectedExtra:'';
-      }
-      const rangeFilter = $('region');
-      const selected = updateURL ? rangeFilter.value : params.get('region');
-      const places = [...new Set(rows.filter(r => r[9] === 'Range of occurrence').flatMap(r => r[8].split(', ')))].sort();
-      options(rangeFilter, places, 'All assessed ranges');
-      rangeFilter.value = places.includes(selected) ? selected : '';
-      filter(updateURL);
-    } catch { if(seq===serial){ rows=[];found=[];status.textContent='Could not load these records. Choose another group or reload to retry.'; } }
+  let page = 0, found = [];
+  function values() {return Object.fromEntries(keys.map(k=>[k,fields[k].value.trim()]));}
+  function url(changes={}) {
+    const p = new URLSearchParams();
+    for (const [k,v] of Object.entries({...values(),...changes})) if (v) p.set(k,v);
+    if (page) p.set('page',page+1);
+    return location.pathname+(p.size?'?'+p:'')+'#matches';
   }
-  group.addEventListener('change',()=>load());
-  $('extra')?.addEventListener('change',()=>filter(true));
-  $('region').addEventListener('change',()=>filter(true));
-  facet.addEventListener('change',()=>filter(true));
-  $('form').addEventListener('submit',e=>{e.preventDefault();filter(true);});
-  $('clear').addEventListener('click',()=>{query.value='';facet.value='';$('region').value='';if($('extra'))$('extra').value='';if($('radius'))$('radius').value='';filter(true);query.focus();});
-  for(const [id,step] of [['prev',-1],['next',1]]) $(id).addEventListener('click',()=>{page+=step;draw(cfg);status.focus();});
-  await load(params.get('facet')||'',false,params.get('extra')||'');
+  function draw() {
+    const filters = values();
+    const result = selection(rows,filters,cfg.aliases);
+    found = result.found;
+    page = Math.max(0,Math.min(page,Math.ceil(found.length/take)-1));
+    $('heading').textContent = Object.values(filters).filter(Boolean).join(' · ') || 'All federal listings';
+    const n = found.length, start = page*take;
+    status.textContent = n ? n+' matching '+(n===1?'entry':'entries')+(n>take?' · Showing '+(start+1)+'–'+Math.min(start+take,n):'') :
+      'No matches. Clear a filter or try a shorter name. A missing range can also hide an entry.';
+    const bars = $('statuses');
+    bars.replaceChildren();
+    if(result.total)bars.append(el('p',filters.group ? 'Select the highlighted status again to see all '+result.total+' entries across statuses.' : 'Select a status to filter these entries.'));
+    for (const name of statuses) {
+      const n = result.counts.get(name)||0;
+      const active=filters.group===name;
+      if(!n&&!active)continue;
+      const button = el('button');
+      button.type='button'; button.dataset.status=name;
+      button.setAttribute('aria-pressed',String(active)); button.disabled=!active&&!n;
+      button.append(el('strong',name+' · '+n),el('span',cfg.meanings[name]));
+      button.onclick=()=>{
+        fields.group.value=active?'':name;
+        update(true);
+        (bars.querySelector('[data-status="'+name+'"]')||status).focus({preventScroll:true});
+      };
+      bars.append(button);
+    }
+    $('range-note').textContent=filters.region ?
+      'Includes entries whose 2025 assessed range names this region. Missing and historical ranges are excluded. The status is federal.' :
+      '';
+    $('coverage').textContent='Each separately listed population counts once. The place filter uses broad ranges in the 2025 report. '+mapped+' of '+rows.length+
+      ' entries have a matched range. Historical and unmatched entries stay in the nationwide list. A range cannot confirm a local sighting.';
+    $('share').href=url();
+    output.replaceChildren(...found.slice(start,start+take).map(r=>card(r,cfg)));
+    $('prev').disabled=!page; $('next').disabled=start+take>=n;
+  }
+  function update(push=false,jump=false,keepPage=false) {
+    if (!keepPage) page=0;
+    draw();
+    const next=url();
+    history[push?'pushState':'replaceState'](null,'',jump?next:next.split('#')[0]);
+    if(jump)$('matches').focus();
+  }
+  function restore() {
+    const p=new URLSearchParams(location.search);
+    for(const k of keys) fields[k].value=p.get(k)||'';
+    const invalid=keys.filter(k=>p.get(k)&&!fields[k].value);
+    for(const k of invalid)fields[k].value='';
+    page=/^[1-9]\d*$/.test(p.get('page')) ? Number(p.get('page'))-1 : 0;
+    draw();
+    if(invalid.length)status.prepend('An unknown filter was cleared. ');
+  }
+  window.addEventListener('popstate',restore);
+  for(const k of keys)fields[k].addEventListener(k==='q'?'input':'change',()=>update());
+  $('form').onsubmit=e=>{e.preventDefault();update(true,true);};
+  $('clear').onclick=()=>{for(const k of keys)fields[k].value='';update(true);fields.q.focus();};
+  $('surprise').disabled=false;
+  $('surprise').onclick=()=>{
+    const other=names.filter(v=>v!==fields.q.value);
+    for(const k of keys)fields[k].value='';
+    fields.q.value=other[Math.floor(Math.random()*other.length)]||names[0];
+    update(true,true);
+  };
+  for(const [id,step] of [['prev',-1],['next',1]])$(id).onclick=()=>{
+    page+=step;update(true,true,true);status.focus();
+  };
+  restore();
+  if(location.hash==='#matches')$('matches').focus();
 }
-main().catch(()=>{status.textContent='The search index could not be loaded. The saved results below are available.';});
+main().catch(()=>{status.textContent='Could not load the listings. Reload or browse the saved lists below.';});

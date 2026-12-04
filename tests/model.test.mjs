@@ -12,3 +12,19 @@ test('external source links must use a public web scheme',()=>{
  assert.equal(sourceLink('https://user:pw@example.org/'),'');
  assert.equal(sourceLink('https://example.org/'),'https://example.org/');
 });
+import {selection,places} from '../web/model.mjs';
+test('one name may cover two federal statuses and the status buttons retain the other count',()=>{
+ const rows=['Endangered','Threatened'].map(s=>['Killer Whale',s,'Mammals','Orcinus orca','Pacific','','','','British Columbia, Pacific Ocean','Range of occurrence']);
+ const r=selection(rows,{q:'Orcas',region:'Pacific Ocean',group:'Endangered'},{orcas:'killer whale'});
+ assert.equal(r.found.length,1);
+ assert.equal(r.counts.get('Threatened'),1);
+ assert.equal(selection(rows,{q:'orcinus Pacific'}).total,2);
+ assert.equal(selection(rows,{facet:'Fish'}).total,0);
+});
+test('historical and uncertain ranges stay in nationwide results only',()=>{
+ const old=['Ferret','Extirpated','Mammals','','','','','','Alberta','Historical range of occurrence'];
+ assert.deepEqual(places(old),[]);
+ assert.equal(selection([old],{region:'Alberta'}).total,0);
+ assert.equal(selection([old],{q:'ferret'}).total,1);
+ assert.deepEqual(places(old.slice(0,8)),[]);
+});

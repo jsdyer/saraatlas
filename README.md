@@ -1,14 +1,14 @@
 # SARA Atlas
 
-Search federally listed species by legal status, taxon and population. Filter matching COSEWIC assessment ranges by province, territory or ocean. [Open SARA Atlas](https://coolcode.ca/saraatlas/) · [Saved results](https://coolcode.ca/saraatlas/results/)
+Explore Canadian species at risk by name, population, federal status and reported range. [Compare provinces, territories and oceans](https://coolcode.ca/saraatlas/results/regions/). [Open SARA Atlas](https://coolcode.ca/saraatlas/) · [Saved results](https://coolcode.ca/saraatlas/results/)
 
 <!-- coolcode:guide -->
-Each entry preserves the population or subspecies named in the Act. A COSEWIC assessment is shown only for a unique scientific-name and common-name/population match in the Parks Canada export. Federal legal status and the scientific assessment have separate fields. Geographic filters use the COSEWIC 2025 national report and exclude historical ranges. A blank range means the legal entry could not be matched uniquely. Ranges use the assessment’s geography and do not describe a provincial legal designation.
+Try the killer whale example. Canada lists populations separately, so one common name can have more than one federal status. Select a status for its entries, or try Surprise me for another name. The region chart counts each entry once per matching place. Historical and unmatched ranges remain available in the national list. A scientific assessment can differ from the status in Schedule 1 of the Species at Risk Act.
 <!-- /coolcode:guide -->
 
 ## Data and interpretation
 
-Schedule 1, Parks Canada assessment records and COSEWIC’s 2025 national range tables. Each result identifies the edition. Published landing pages contain actual rows and summaries in HTML. The browser downloads the selected group and filters it locally. No search terms are sent to providers. Choosing an official source link opens the provider website.
+Schedule 1, Parks Canada assessment records and COSEWIC’s 2025 national range tables. Each result identifies the edition. Published landing pages contain actual rows and summaries in HTML. The browser reads all four saved status groups and filters them locally. Searches and filters appear in shareable URLs. Opening or sharing a link can send those parameters to the web host. No search terms are sent to source agencies. Choosing an official source link opens the provider website.
 
 - [Species at Risk Act · Schedule 1](https://laws-lois.justice.gc.ca/eng/acts/S-15.3/FullText.html)
 - [Parks Canada · COSEWIC assessment export](https://parks.canada.ca/nature/science/especes-species/ewb-bwe/rapprts-reports)
@@ -18,9 +18,11 @@ Schedule 1, Parks Canada assessment records and COSEWIC’s 2025 national range 
 
 The range join requires a unique common name, scientific name and population. Extinct and extirpated assessment tables supply historical ranges only. Unmatched entries remain searchable by their legal fields. The region filter includes the 13 provinces and territories and the oceans represented in matched assessment ranges.
 
+The [regional chart](https://coolcode.ca/saraatlas/results/regions/) counts Schedule 1 entries with a unique non-historical range in the 2025 COSEWIC tables. Pick one wildlife group to rerank the places. Each bar uses the largest count for that selection as its full width. A population spanning several regions contributes to each one. Open a bar or a status count to reproduce it in the search. The all-group chart and saved lists work without JavaScript. Status explanations paraphrase [section 2 of the Act](https://laws-lois.justice.gc.ca/eng/acts/S-15.3/section-2.html).
+
 ## Expand or customize
 
-Edit `web/config.json` to set the default group, add a saved search to `pages`, or update a source under `inputs`. Search accepts terms beyond the examples. A saved search must match a real record before publication. The source adapter in `scripts/refresh.py` defines units and reporting periods. The optional `COOLCODE_SOURCE_CACHE` directory can contain previously downloaded original inputs under the filenames used by the adapter.
+Edit `web/config.json` to add a shortcut to `examples` (label plus q, group, facet or region), a search synonym to `aliases`, a saved search to `pages`, or a source under `inputs`. Keep the status explanations in `meanings` aligned with the law and the status colours in `web/style.css`. Surprise me draws a common name from the full edition. Search accepts terms beyond the examples. A saved search must match a real record before publication. The source adapter in `scripts/refresh.py` defines units and reporting periods. The optional `COOLCODE_SOURCE_CACHE` directory can contain previously downloaded original inputs under the filenames used by the adapter.
 
 ## Refresh and publish
 

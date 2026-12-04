@@ -8,6 +8,7 @@ import shutil
 from urllib.parse import urlencode
 from xml.etree import ElementTree as ET
 from search_metadata import add_search_metadata
+from regions import chart
 
 ROOT=Path(__file__).resolve().parents[1]
 def esc(value):return escape(str(value),quote=True)
@@ -70,6 +71,9 @@ def build(root=ROOT):
         else:
             shell=add_search_metadata(shell,tool,category='ReferenceApplication')
         (target/'index.html').write_text(shell)
+    chart_title='Compare species at risk by province, territory and ocean'
+    chart_link=link(base+'results/regions/',chart_title)
+    render('results/regions/',chart_title,'Explore 2025 Canadian wildlife ranges and compare federal listing counts by region, wildlife group and legal status.',chart(allrows,c,snap))
     def links():
         return '<ul class="pages">'+''.join('<li>'+link(base+'results/'+p['slug']+'/',p['title'])+'</li>' for p in c['pages'])+'</ul>'
     listings=[]
@@ -86,7 +90,7 @@ def build(root=ROOT):
         query={k:p[k] for k in ['group','facet','q','region'] if p.get(k)}
         if p.get('where'):query['extra']=p['where'][1]
         if p.get('facet') and selected:query['facet']=selected[0][c['facetIndex']]
-        url=base+('?'+urlencode(query) if query else '')
+        url=base+('?'+urlencode(query) if query else '')+'#matches'
         columns=[0]+[i for i in c['show'] if i and i not in [10,11] and i!=c.get('detailFile')][:6]
         if p.get('region'): columns = [0, 1, 2, 3, 4, 8]
         table='<div class="scroll"><table><thead><tr>'+''.join('<th>'+esc(c['columns'][i])+'</th>' for i in columns)+'</tr></thead><tbody>'
@@ -95,10 +99,17 @@ def build(root=ROOT):
         table+='</tbody></table></div>'
         render('results/'+p['slug']+'/',p['title'],intro or c['description'],'<h1>'+esc(p['title'])+'</h1><p class="intro">'+esc(intro)+'</p><p>'+link(url,'Explore these records')+'</p><p>Showing '+str(min(len(selected),25))+' of '+fmt(len(selected))+' matching records.</p>'+table+'<p>'+link(base+'results/','Browse all saved results')+'</p>')
         listings.append((p,intro))
-    directory='<h1>'+esc(c['directoryTitle'])+'</h1>'+''.join('<section><h2>'+link(base+'results/'+p['slug']+'/',p['title'])+'</h2><p>'+esc(intro)+'</p></section>' for p,intro in listings)
+    directory='<h1>'+esc(c['directoryTitle'])+'</h1><p>'+chart_link+'</p>'+''.join('<section><h2>'+link(base+'results/'+p['slug']+'/',p['title'])+'</h2><p>'+esc(intro)+'</p></section>' for p,intro in listings)
     render('results/',c['directoryTitle'],c['description'],directory)
     body=(web/'search.html').read_text()
     for token,value in {'HEADING':esc(c['name']),'DESCRIPTION':esc(c['description']),'GROUP':esc(c['columns'][1]),'FACET':esc(c['columns'][c['facetIndex']]),'EXAMPLE':esc(c['example']),'RESULTS':links(),'TOTAL':fmt(snap['count']),'SNAP':esc(snap['period'])}.items():body=body.replace('{{'+token+'}}',value)
+    examples=[]
+    for example in c['examples']:
+        if not any(match(row,example,c) for row in allrows):
+            raise ValueError('Empty shortcut: '+example['label'])
+        search={k:example[k] for k in ('q','group','facet','region') if example.get(k)}
+        examples.append(link('?'+urlencode(search)+'#matches',example['label']))
+    body=body.replace('{{EXAMPLES}}',''.join(examples))
     body=body.replace('<!-- extra-control -->', '<label>'+esc(c['columns'][c['extraFacet']])+'<select id="extra"></select></label>' if 'extraFacet' in c else '')
     body=body.replace('<!-- distance-control -->', (web/'distance.html').read_text() if (web/'distance.html').is_file() else '')
     render('',c['searchTitle'],c['description'],body)
