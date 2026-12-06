@@ -9,6 +9,7 @@ from urllib.parse import urlencode
 from xml.etree import ElementTree as ET
 from search_metadata import add_search_metadata
 from regions import chart
+import comparisons
 
 ROOT=Path(__file__).resolve().parents[1]
 def esc(value):return escape(str(value),quote=True)
@@ -71,6 +72,11 @@ def build(root=ROOT):
         else:
             shell=add_search_metadata(shell,tool,category='ReferenceApplication')
         (target/'index.html').write_text(shell)
+    guides = read(web/'comparisons.json')
+    assessments = read(web/'data/assessments.json')
+    comparisons.publish(render, assessments, guides, allrows)
+    guide_links = '<ul class="pages">'+''.join('<li>'+link(base+'results/'+g['slug']+'/',g['title'])+'</li>' for g in guides)+'</ul>'
+    explore_link = link(base+'results/assessments/', 'Search all seven scientific assessment categories')
     chart_title='Compare species at risk by province, territory and ocean'
     chart_link=link(base+'results/regions/',chart_title)
     render('results/regions/',chart_title,'Explore 2025 Canadian wildlife ranges and compare federal listing counts by region, wildlife group and legal status.',chart(allrows,c,snap))
@@ -97,12 +103,14 @@ def build(root=ROOT):
         for row in selected[:25]:
             table+='<tr>'+''.join('<td>'+esc(fmt(row[i]) if row[i] not in ('',None) else '—')+'</td>' for i in columns)+'</tr>'
         table+='</tbody></table></div>'
-        render('results/'+p['slug']+'/',p['title'],intro or c['description'],'<h1>'+esc(p['title'])+'</h1><p class="intro">'+esc(intro)+'</p><p>'+link(url,'Explore these records')+'</p><p>Showing '+str(min(len(selected),25))+' of '+fmt(len(selected))+' matching records.</p>'+table+'<p>'+link(base+'results/','Browse all saved results')+'</p>')
+        render('results/'+p['slug']+'/',p['title'],intro or c['description'],'<h1>'+esc(p['title'])+'</h1><p class="intro">'+esc(intro)+'</p><p>'+link(url,'Explore these records')+'</p><p>Showing '+str(min(len(selected),25))+' of '+fmt(len(selected))+' matching records.</p>'+table+'<p>'+explore_link+'</p><p>'+link(base+'results/','Browse all saved results')+'</p>')
         listings.append((p,intro))
-    directory='<h1>'+esc(c['directoryTitle'])+'</h1><p>'+chart_link+'</p>'+''.join('<section><h2>'+link(base+'results/'+p['slug']+'/',p['title'])+'</h2><p>'+esc(intro)+'</p></section>' for p,intro in listings)
+    directory='<h1>'+esc(c['directoryTitle'])+'</h1><h2>Scientific assessments</h2><p>'+explore_link+'</p>'+guide_links+'<h2>Federal listings</h2><p>'+chart_link+'</p>'+''.join('<section><h2>'+link(base+'results/'+p['slug']+'/',p['title'])+'</h2><p>'+esc(intro)+'</p></section>' for p,intro in listings)
     render('results/',c['directoryTitle'],c['description'],directory)
     body=(web/'search.html').read_text()
-    for token,value in {'HEADING':esc(c['name']),'DESCRIPTION':esc(c['description']),'GROUP':esc(c['columns'][1]),'FACET':esc(c['columns'][c['facetIndex']]),'EXAMPLE':esc(c['example']),'RESULTS':links(),'TOTAL':fmt(snap['count']),'SNAP':esc(snap['period'])}.items():body=body.replace('{{'+token+'}}',value)
+    terms = json.dumps(comparisons.wider_terms(assessments, allrows),sort_keys=True)
+    body=body.replace('{{WIDER}}',esc(terms))
+    for token,value in {'HEADING':esc(c['name']),'DESCRIPTION':esc(c['description']),'GROUP':esc(c['columns'][1]),'FACET':esc(c['columns'][c['facetIndex']]),'EXAMPLE':esc(c['example']),'RESULTS':links()+'<h2>Compare scientific assessments</h2><p>'+explore_link+'</p>'+guide_links,'TOTAL':fmt(snap['count']),'SNAP':esc(snap['period'])}.items():body=body.replace('{{'+token+'}}',value)
     examples=[]
     for example in c['examples']:
         if not any(match(row,example,c) for row in allrows):

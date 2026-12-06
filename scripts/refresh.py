@@ -3,7 +3,8 @@ from collections import defaultdict
 import re
 import unicodedata
 from xml.etree import ElementTree
-from store_data import publish, table
+from store_data import publish, table, dump
+from assessments import extract
 from occurrence_ranges import index_ranges
 
 def norm(value):
@@ -16,7 +17,9 @@ def collect(source, config, stage):
     with table(source.get('risk-assess.csv',config['inputs']['assessments']),encoding='cp1252') as reader:
         for r in reader:
             assessments[norm(r['scientific_name'])].append(r)
-    ranges = index_ranges(source.get('cosewic2025.html', config['inputs']['ranges']), norm)
+    report = source.get('cosewic2025.html', config['inputs']['ranges'])
+    ranges = index_ranges(report, norm)
+    dump(stage / 'assessments.json', extract(report))
     rows=[]
     for part in schedule.findall('DocumentInternal/Group'):
         status=part.findtext('GroupHeading/TitleText').removesuffix(' Species')

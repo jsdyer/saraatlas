@@ -1,0 +1,45 @@
+[
+  {
+    "slug":"flycatchers",
+    "label":"Flycatchers",
+    "title":"Are all Canadian flycatchers endangered?",
+    "intro":"No. Acadian, Grey and Olive-sided Flycatchers are different species. Canada lists the Acadian Flycatcher as Endangered. The scientific assessments below give each bird a different status.",
+    "detail":"Canada sits at the northern edge of the Acadian Flycatcher’s breeding range. A 2011 federal recovery proposal estimated that less than 1% of the world population occurred in Canada. That historical estimate helps explain how a bird can be rare here and much more widespread elsewhere.",
+    "note":"The Grey Flycatcher (Empidonax wrightii) belongs to the same genus as the Acadian Flycatcher (Empidonax virescens). Only three names contain “Flycatcher” in these tables. Other flycatchers live in Canada. The Grey Flycatcher assessment dates to 1992, so it cannot tell us how many are alive today.",
+    "source":["2011 recovery proposal, section 2","https://wildlife-species.canada.ca/species-risk-registry/virtual_sara/files/plans/rs_acadian_flycatcher_hooded_warbler_proposed_2011_e.pdf#page=13"],
+    "query":{"q":"flycatcher"}
+  },
+  {
+    "slug":"extinct",
+    "label":"Gone worldwide",
+    "title":"Which Canadian wildlife is extinct?",
+    "intro":"The Great Auk and Passenger Pigeon are gone everywhere. Grizzly bears still live in Canada. All three appear in the same Extinct table because the bear entry covers only the Ungava population.",
+    "detail":"Read the name beside each status. Extinct means the particular species, subspecies, local form or population assessed has disappeared everywhere. COSEWIC can assess a population separately even when the rest of its species survives.",
+    "note":"CoolCode grouped the committee’s entries by what disappeared. The six species here have species names in the report without a narrower population, subspecies or local form. This is a reading of the 2025 table. Taxonomy can change, and the table does not cover every loss in Canadian history.",
+    "query":{"status":"Extinct"}
+  },
+  {
+    "slug":"extirpated",
+    "label":"Gone from Canada",
+    "title":"Which wildlife disappeared from Canada but survives elsewhere?",
+    "intro":"Extirpated means the wildlife was gone from the wild in Canada at assessment, but still lived elsewhere. The Black-footed Ferret is one example. Extinct would mean the assessed wildlife was gone everywhere.",
+    "detail":"The historical range tells you where it used to occur in Canada. A last report can predate the actual disappearance. Reintroductions or later discoveries can change the picture after an assessment.",
+    "query":{"status":"Extirpated"}
+  },
+  {
+    "slug":"grizzly-bears",
+    "label":"Grizzly bears",
+    "title":"How can a grizzly bear be listed as extinct?",
+    "intro":"The Ungava population is extinct. The western population survives and was assessed as Special Concern. Both entries have the same scientific name, Ursus arctos.",
+    "detail":"Look at the places below. Quebec and Newfoundland and Labrador are the historical range for the lost population. The western entry describes a much larger region where grizzlies still occur.",
+    "query":{"q":"Grizzly Bear"}
+  },
+  {
+    "slug":"atlantic-salmon",
+    "label":"Atlantic salmon",
+    "title":"Did Atlantic salmon go extinct in Lake Ontario?",
+    "intro":"COSEWIC assessed the original Lake Ontario population as Extinct. Its table gives 1898 as the last report. Atlantic salmon survive elsewhere, with different assessments across eastern Canada.",
+    "detail":"A fish of the same species in a lake today would not by itself establish that the original population survived. Compare the Lake Ontario entry with the Inner Bay of Fundy and Labrador entries.",
+    "query":{"q":"Atlantic Salmon"}
+  }
+]

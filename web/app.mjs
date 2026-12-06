@@ -1,5 +1,6 @@
 import {places, selection, sourceLink} from './model.mjs';
 const $ = id => document.getElementById(id);
+const terms = JSON.parse($('broader').dataset.terms);
 const keys = ['q','region','facet','group'];
 const fields = Object.fromEntries(keys.map(k => [k, $(k === 'q' ? 'query' : k)]));
 const status = $('status'), output = $('rows'), take = 20;
@@ -29,6 +30,11 @@ function card(row,cfg) {
   range.append(el('strong',historical?'Historical range only. ':area?'Reported range. ':'Range unavailable. '),
     area || 'No unique match in the 2025 range tables.');
   item.append(range);
+  const term = Object.hasOwn(terms,name) && terms[name];
+  if (term && term.length > 2) {
+    item.append(link('Compare assessments containing “'+term+'”',
+      './results/assessments/?'+new URLSearchParams({q:term})+'#found'));
+  }
   if (fields.region.value || fields.group.value || fields.facet.value) {
     const related = new URLSearchParams({q:name});
     item.append(link('Find all listings for '+name,'?'+related+'#matches'));
@@ -76,6 +82,14 @@ async function main() {
     const n = found.length, start = page*take;
     status.textContent = n ? n+' matching '+(n===1?'entry':'entries')+(n>take?' · Showing '+(start+1)+'–'+Math.min(start+take,n):'') :
       'No matches. Clear a filter or try a shorter name. A missing range can also hide an entry.';
+    const key = filters.q.toLowerCase();
+    const term = Object.hasOwn(cfg.aliases,key) ? cfg.aliases[key] : filters.q;
+    const more = $('broader');
+    more.href = './results/assessments/' + (term ? '?'+new URLSearchParams({q:term}) : '');
+    more.textContent = /^(extinct|extirpated)$/i.test(term) ? 'See the '+term+' assessments →' :
+      (term ? 'Search scientific assessments for “'+term+'”' : 'Compare scientific assessments') +
+      ', including Extinct and Not at Risk →';
+    if (/^(extinct|extirpated)$/i.test(term)) more.href='./results/'+key+'/';
     const bars = $('statuses');
     bars.replaceChildren();
     if(result.total)bars.append(el('p',filters.group ? 'Select the highlighted status again to see all '+result.total+' entries across statuses.' : 'Select a status to filter these entries.'));

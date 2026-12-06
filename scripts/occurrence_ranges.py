@@ -14,6 +14,8 @@ class Tables(HTMLParser):
     def __init__(self):
         super().__init__()
         self.tables = []
+        self.captions = []
+        self.caption = None
         self.row = None
         self.cell = None
         self.table = None
@@ -21,17 +23,25 @@ class Tables(HTMLParser):
     def handle_starttag(self, tag, attrs):
         if tag == 'table':
             self.table = []
+            self.captions.append("")
+        elif tag == "caption" and self.table is not None:
+            self.caption = []
         elif tag == 'tr' and self.table is not None:
             self.row = []
         elif tag in ('td', 'th') and self.row is not None:
             self.cell = []
 
     def handle_data(self, text):
+        if self.caption is not None:
+            self.caption.append(text)
         if self.cell is not None:
             self.cell.append(text)
 
     def handle_endtag(self, tag):
-        if tag in ('td', 'th') and self.cell is not None:
+        if tag == "caption" and self.caption is not None:
+            self.captions[-1] = " ".join(" ".join(self.caption).split())
+            self.caption = None
+        elif tag in ('td', 'th') and self.cell is not None:
             self.row.append(' '.join(''.join(self.cell).split()))
             self.cell = None
         elif tag == 'tr' and self.row is not None:

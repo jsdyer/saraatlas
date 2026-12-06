@@ -1,7 +1,7 @@
 {
   "id": "saraatlas",
   "title": "SARA Atlas",
-  "description": "Find Canadian animals, plants and other wildlife on the federal species at risk list. Compare populations, see what each status means and explore their reported ranges.",
+  "description": "Find Canadian wildlife at risk. Compare flycatchers, see which animals are extinct worldwide or gone from Canada, and separate lost populations from entire species.",
   "category": "places",
   "icon": "map",
   "tags": [
@@ -16,7 +16,16 @@
     "COSEWIC",
     "birds",
     "mammals",
-    "orcas"
+    "orcas",
+    "extinction",
+    "extinct species",
+    "extirpated",
+    "Acadian Flycatcher",
+    "Great Auk",
+    "Passenger Pigeon",
+    "grizzly bears",
+    "Atlantic salmon",
+    "Not at Risk"
   ],
   "url": "/saraatlas/",
   "source": "https://github.com/jsdyer/saraatlas",
@@ -24,13 +33,37 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Schedule 1, Parks Canada assessment records and COSEWIC’s 2025 national range tables."
+    "detail": "Schedule 1, Parks Canada records and the seven assessment categories in COSEWIC’s May 2025 report."
   },
   "result_directory": {
     "path": "results/",
-    "title": "Canadian species by legal status and taxon"
+    "title": "Canadian wildlife assessments, extinctions and federal listings"
   },
   "use_cases": [
+    {
+      "path": "results/assessments/",
+      "title": "Search all seven Canadian wildlife assessment categories"
+    },
+    {
+      "path": "results/flycatchers/",
+      "title": "Are all Canadian flycatchers endangered?"
+    },
+    {
+      "path": "results/extinct/",
+      "title": "Which Canadian wildlife is extinct?"
+    },
+    {
+      "path": "results/extirpated/",
+      "title": "Which wildlife disappeared from Canada but survives elsewhere?"
+    },
+    {
+      "path": "results/grizzly-bears/",
+      "title": "How can a grizzly bear be listed as extinct?"
+    },
+    {
+      "path": "results/atlantic-salmon/",
+      "title": "Did Atlantic salmon go extinct in Lake Ontario?"
+    },
     {
       "path": "results/regions/",
       "title": "Compare species at risk by province, territory and ocean"

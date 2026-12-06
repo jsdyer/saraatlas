@@ -2,7 +2,7 @@
   "id": "saraatlas",
   "name": "SARA Atlas",
   "searchTitle": "Explore species at risk in Canada by place and population",
-  "description": "Find Canadian animals, plants and other wildlife on the federal species at risk list. Compare populations, see what each status means and explore their reported ranges.",
+  "description": "Find Canadian wildlife at risk. Compare flycatchers, see which animals are extinct worldwide or gone from Canada, and separate lost populations from entire species.",
   "creator": "Department of Justice Canada and Parks Canada",
   "sources": [
     [
@@ -18,11 +18,11 @@
       "https://www.dfo-mpo.gc.ca/species-especes/sara-lep/map-carte/index-eng.html"
     ],
     [
-      "COSEWIC 2025 national wildlife assessment ranges",
+      "COSEWIC 2025 assessments and ranges, tables 6–9",
       "https://www.canada.ca/en/environment-climate-change/services/species-risk-public-registry/publications/canadian-wildlife-species-risk-2025.html"
     ]
   ],
-  "note": "Schedule 1 of the Species at Risk Act gives the federal legal status. The Committee on the Status of Endangered Wildlife in Canada (COSEWIC) assesses wildlife separately. Its recommendation can differ from the law. We show a Parks Canada assessment or a 2025 range only when names and population details give a unique match in the respective source. A range describes a broad area. It cannot confirm a local sighting or a provincial legal listing.",
+  "note": "The Committee on the Status of Endangered Wildlife in Canada (COSEWIC) assesses species and distinct groups within them. Its May 2025 tables are a dated snapshot. Schedule 1 of the Species at Risk Act gives the federal legal status and can differ. On the legal search page we attach ranges and Parks Canada records only for unique matches. A broad range cannot confirm a local sighting. Some scientific names are unavailable because table 8 repeats the common name in that column.",
   "columns": [
     "Common name",
     "Schedule 1 status",
@@ -116,7 +116,7 @@
     "assessments": "https://www.pc.gc.ca/apps/bos/CSV/BOSQ1_E.csv",
     "ranges": "https://www.canada.ca/en/environment-climate-change/services/species-risk-public-registry/publications/canadian-wildlife-species-risk-2025.html"
   },
-  "sourceLine": "Schedule 1, Parks Canada assessment records and COSEWIC’s 2025 national range tables.",
+  "sourceLine": "Schedule 1, Parks Canada records and the seven assessment categories in COSEWIC’s May 2025 report.",
   "directoryTitle": "Canadian species by legal status and taxon",
   "cron": "43 8 * * 2",
   "example": "caribou",

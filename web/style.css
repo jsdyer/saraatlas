@@ -55,3 +55,38 @@ form {grid-template-columns:1.3fr 1.1fr .9fr 1fr}
   .examples a {font-size:.92rem;padding:.45rem}
   #statuses button {font-size:.93rem}
 }
+
+.spotlight {display:grid;grid-template-columns:1.3fr 1fr;gap:1.1rem;align-items:center;background:#e6eee1;border-radius:.55rem;border-left:5px solid var(--accent);padding:1rem 1.2rem}
+.spotlight h2 {margin:.3rem 0}
+.spotlight p:last-child {margin:.25rem 0}
+.spotlight nav {display:grid;gap:.45rem}
+.spotlight a,.trail a,.totals a {font-weight:680}
+.trail,.totals {margin:1rem 0;gap:.45rem}
+.trail a,.totals a {padding:.4rem .65rem;border:1px solid var(--line);border-radius:.3rem;background:#fff}
+.totals a {background:#e2ede5}
+[data-status="Extinct"] {--tone:#263337;--tint:#e3e6e6}
+[data-status="Not at Risk"] {--tone:#397136;--tint:#e2f2da}
+[data-status="Data Deficient"] {--tone:#525b66;--tint:#eff0f4}
+.wildlife {list-style:none;padding:0}
+.wildlife li:not([hidden]) {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:1rem;background:white;border:1px solid var(--line);border-left:.35rem solid var(--tone);border-radius:.4rem;margin:.7rem 0;padding:1rem;overflow-wrap:anywhere}
+.wildlife h3 {margin:0 0 .2rem;font-size:1.24rem}
+.wildlife p {margin:.3rem 0}
+.wildlife .badge {color:#182825}
+#found {scroll-margin-top:1rem;overflow-wrap:anywhere}
+#mix {white-space:pre-wrap}
+@media(max-width:640px){
+  .spotlight,.wildlife li:not([hidden]) {grid-template-columns:1fr;gap:.6rem}
+  .spotlight {padding:.85rem}
+}
+
+.split {display:flex;gap:3px;color:white;font-weight:750;max-width:42rem;margin-top:1rem}
+.split span {text-align:center;padding:.35rem 0;background:#214f45}
+.split span:nth-child(2) {background:#6c4b7b}
+.split span:nth-child(3) {background:#9b471f}
+.split+.totals {margin-top:.45rem}
+.split+.totals a {border-left:.35rem solid #214f45}
+.split+.totals a:nth-child(2) {border-color:var(--line);border-left-color:#6c4b7b}
+.split+.totals a:nth-child(3) {border-color:var(--line);border-left-color:#9b471f}
+
+#found:focus {outline:none}
+#form,#compare {scroll-margin-top:1rem}
