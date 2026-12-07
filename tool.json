@@ -41,6 +41,10 @@
   },
   "use_cases": [
     {
+      "path": "results/populations/",
+      "title": "Can the same animal have different risk ratings in Canada?"
+    },
+    {
       "path": "results/assessments/",
       "title": "Search all seven Canadian wildlife assessment categories"
     },

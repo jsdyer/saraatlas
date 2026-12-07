@@ -35,6 +35,7 @@
     "COSEWIC 2025 geographic range",
     "Range type in the report"
   ],
+  "populationExamples": ["Killer Whale", "Grizzly Bear", "Atlantic Salmon", "Caribou", "Sockeye Salmon"],
   "groupLabel": "Statuses",
   "facetIndex": 2,
   "show": [

@@ -3,6 +3,7 @@ from collections import Counter
 from html import escape as esc
 from urllib.parse import urlencode
 from assessments import TABLES
+import populations
 
 EXPLORER = 'assessments'
 SCOPES = ['Species', 'Subspecies or local form', 'Named population']
@@ -20,7 +21,7 @@ def link(url, label):
 def nav(guides):
     return '<nav class="trail" aria-label="Wildlife comparisons">' + ''.join(
         link('../'+g['slug']+'/', g['label']) for g in guides
-    ) + link('../assessments/', 'Search all assessments') + '</nav>'
+    ) + link('../populations/', 'Compare two populations') + link('../assessments/', 'Search all assessments') + '</nav>'
 
 
 def record(row):
@@ -34,7 +35,9 @@ def record(row):
         loss = f'<p>{event} · {esc(row["lost"])}</p>' if row['lost'] else '<p>No disappearance date given.</p>'
     search = (link('../../?'+urlencode({'q':name})+'#matches', 'Compare federal listings under '+name)
               if row['has_law_name'] else '<small>No identical common name in this Schedule 1 file. Names and populations can differ.</small>')
-    if row['same_name'] > 1:
+    if row.get('pair') and pop:
+        search += '<p>'+link(populations.href(name,pop),'Compare this population side by side')+'</p>'
+    elif row['same_name'] > 1:
         search += '<p>'+link('../assessments/?'+urlencode({'q':name})+'#found',
                              'Compare populations of '+name)+'</p>'
     return (f'<li data-search="{esc(" ".join(row[k] for k in ("name","population","latin","places")))}" data-status="{esc(status)}" data-kind="{esc(row["kind"])}" data-scope="{esc(row["scope"])}">'
@@ -63,10 +66,10 @@ def counts(rows, field, labels, query=None):
         for label in labels if totals[label]) + '</nav>'
 
 
-def publish(render, rows, guides, legal):
+def publish(render, rows, guides, legal, named):
     names = {r[0].casefold() for r in legal}
     totals = Counter(r['name'] for r in rows)
-    rows = [dict(r, has_law_name=r['name'].casefold() in names, same_name=totals[r['name']]) for r in rows]
+    rows = [dict(r, pair=r['name'] in named, has_law_name=r['name'].casefold() in names, same_name=totals[r['name']]) for r in rows]
     if Counter(r['status'] for r in rows) != Counter(dict(TABLES.values())):
         raise ValueError('Assessment counts do not match the May 2025 tables')
     head = f'<p class="kicker">{EDITION}</p>'
@@ -99,6 +102,8 @@ def publish(render, rows, guides, legal):
              'assessed as Not at Risk. Try a broad name like flycatcher or salmon.')
     body = head + '<h1>'+title+'</h1><p class="intro">'+intro+'</p>'+nav(guides)
     body += counts(rows,'status',STATUSES)
+    body += '<details><summary>What do these seven labels mean?</summary><dl>'+''.join(
+        f'<dt><b>{esc(s)}</b></dt><dd>{esc(populations.MEANINGS[s])}</dd>' for s in STATUSES)+'</dl></details>'
     body += f'''<form id="compare" role="search" hidden>
 <label>Name or place<input name="q" type="search" placeholder="Try flycatcher or Ontario"></label>
 <label>Scientific assessment<select name="status"><option value="">All assessments</option>{options(STATUSES)}</select></label>

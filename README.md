@@ -3,7 +3,7 @@
 Explore Canadian species at risk by name, population, federal status and reported range. [Compare provinces, territories and oceans](https://coolcode.ca/saraatlas/results/regions/). [Open SARA Atlas](https://coolcode.ca/saraatlas/) · [Saved results](https://coolcode.ca/saraatlas/results/)
 
 <!-- coolcode:guide -->
-Compare the Acadian, Grey and Olive-sided Flycatchers. Each has a different Canadian assessment. Open the Extinct table to separate entire species such as the Great Auk from lost populations such as the Ungava grizzly. Extirpated wildlife survives outside Canada. Search all seven scientific categories or use the separate federal list for legal status. Check the assessment date and the population named on each row.
+Pick two named populations under one common name and compare risk, date and range side by side. Try northern and southern resident killer whales. Compare the Acadian, Grey and Olive-sided Flycatchers. Each has a different Canadian assessment. Open the Extinct table to separate entire species such as the Great Auk from lost populations such as the Ungava grizzly. Extirpated wildlife survives outside Canada. Search all seven scientific categories or use the separate federal list for legal status. Check the assessment date and the population named on each row.
 <!-- /coolcode:guide -->
 
 ## Data and interpretation
@@ -24,7 +24,13 @@ The range join requires a unique common name, scientific name and population. Ex
 
 The [regional chart](https://coolcode.ca/saraatlas/results/regions/) counts Schedule 1 entries with a unique non-historical range in the 2025 COSEWIC tables. Pick one wildlife group to rerank the places. Each bar uses the largest count for that selection as its full width. A population spanning several regions contributes to each one. Open a bar or a status count to reproduce it in the search. The all-group chart and saved lists work without JavaScript. Status explanations paraphrase [section 2 of the Act](https://laws-lois.justice.gc.ca/eng/acts/S-15.3/section-2.html).
 
+## Comparing populations
+
+[One name, different risks](https://coolcode.ca/saraatlas/results/populations/) groups the explicitly named populations in COSEWIC tables 6–9 by exact published common name. It includes a group when that name has at least two named populations. Each square represents one assessment. Group sizes cannot tell us the abundance, global risk or trend of a species. The page explains the categories using the report’s definitions. The killer whale example follows its assessment history. The selected names can appear in the URL, browser history and shared links. The calculation needs no extra API or collection job.
+
 ## Expand or customize
+
+Edit `populationExamples` in `web/config.json` to change the opening name and shortcuts. The full selector and totals rebuild from the saved assessment edition. Check the opening orca text and status explanations against the report when changing editions. Run the build, tests and publication steps below.
 
 For another comparison, append an object to `web/comparisons.json` with a unique lowercase URL slug, label, title, intro, detail and query. Use q, status, scope or kind in the query. Add an optional note and [label, URL] source pair for context. Run the offline build and open the resulting page under results/. The builder checks for an actual match. To change the named report edition, update the source URL and labels, the table numbers and expected totals in scripts/assessments.py, the reviewed extinct names, the guide text and tests. Run the refresh and publication checks below before publishing. The existing weekly refresh already reads the same report and rejects unexpected tables before replacing the saved capture.
 

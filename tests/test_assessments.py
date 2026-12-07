@@ -9,6 +9,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'scripts'))
 from assessments import extract, scope
+import populations
 from comparisons import matches, wider_terms
 from build import build
 
@@ -50,6 +51,23 @@ class ScientificComparisons(unittest.TestCase):
             self.assertIn('class="wildlife"',page)
             self.assertNotIn('{{',page)
         self.assertEqual(len(self.rows),1151)
+
+    def test_population_groups_and_new_names(self):
+        named=populations.groups(self.rows)
+        self.assertEqual(len(named),93)
+        self.assertEqual(sum(map(len,named.values())),321)
+        self.assertEqual(sum(len({r['status'] for r in rows})>1 for rows in named.values()),68)
+        self.assertEqual(len(named['Killer Whale']),5)
+        extra=[dict(r,name='New Example') for r in named['Grizzly Bear']]
+        added=populations.groups(extra+[dict(extra[0],population='')])
+        self.assertEqual(added['New Example'],extra)
+        with self.assertRaises(ValueError):
+            populations.groups(extra+extra)
+        path=ROOT/'dist/results/populations/index.html'
+        page=path.read_text()
+        self.assertIn('68</b> have more than one',page)
+        self.assertIn('leaf.svg',page)
+        self.assertIn('/results/populations/',(ROOT/'dist/sitemap.xml').read_text())
 
     def test_source_caption_and_complete_edition_required(self):
         headers=['Common name','Scientific name','Population name','Taxon','Range of occurrence','Assessment date']

@@ -1,6 +1,7 @@
 import {places, selection, sourceLink} from './model.mjs';
 const $ = id => document.getElementById(id);
 const terms = JSON.parse($('broader').dataset.terms);
+const pairs = new Set(JSON.parse($('broader').dataset.pairs));
 const keys = ['q','region','facet','group'];
 const fields = Object.fromEntries(keys.map(k => [k, $(k === 'q' ? 'query' : k)]));
 const status = $('status'), output = $('rows'), take = 20;
@@ -34,6 +35,10 @@ function card(row,cfg) {
   if (term && term.length > 2) {
     item.append(link('Compare assessments containing “'+term+'”',
       './results/assessments/?'+new URLSearchParams({q:term})+'#found'));
+  }
+  if (pairs.has(name)) {
+    item.append(link('Compare two '+name+' populations side by side',
+      './results/populations/?'+new URLSearchParams({name})));
   }
   if (fields.region.value || fields.group.value || fields.facet.value) {
     const related = new URLSearchParams({q:name});

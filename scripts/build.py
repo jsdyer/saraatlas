@@ -9,6 +9,7 @@ from urllib.parse import urlencode
 from xml.etree import ElementTree as ET
 from search_metadata import add_search_metadata
 from regions import chart
+import populations
 import comparisons
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -65,7 +66,7 @@ def build(root=ROOT):
         sources=' · '.join(link(url,label) for label,url in c['sources'])
         related=' · '.join(link(url,label) for label,url in c['related'])
         shell=(web/'page.html').read_text()
-        for token,value in {'TITLE':esc(title),'DESCRIPTION':esc(desc),'CSS':prefix+'style.css','NAME':esc(c['name']),'TOOL':base,'BODY':body,'SOURCES':sources,'NOTE':esc(c['note']),'RELATED':related,'SLUG':tool['id'],'EDITION':esc(snap['period'])+' · Source checked '+esc(snap['checked_at'][:10]),'SOURCE_REPO':esc(tool['source'])}.items():
+        for token,value in {'TITLE':esc(title),'DESCRIPTION':esc(desc),'PREFIX':prefix,'CSS':prefix+'style.css','NAME':esc(c['name']),'TOOL':base,'BODY':body,'SOURCES':sources,'NOTE':esc(c['note']),'RELATED':related,'SLUG':tool['id'],'EDITION':esc(snap['period'])+' · Source checked '+esc(snap['checked_at'][:10]),'SOURCE_REPO':esc(tool['source'])}.items():
             shell=shell.replace('{{'+token+'}}',value)
         if route:
             shell=shell.replace('</head>','<link rel="canonical" href="'+base+route+'"></head>')
@@ -74,8 +75,10 @@ def build(root=ROOT):
         (target/'index.html').write_text(shell)
     guides = read(web/'comparisons.json')
     assessments = read(web/'data/assessments.json')
-    comparisons.publish(render, assessments, guides, allrows)
-    guide_links = '<ul class="pages">'+''.join('<li>'+link(base+'results/'+g['slug']+'/',g['title'])+'</li>' for g in guides)+'</ul>'
+    named = populations.groups(assessments)
+    render('results/populations/',populations.TITLE,populations.DESCRIPTION,populations.page(named,c['populationExamples']))
+    comparisons.publish(render, assessments, guides, allrows, named)
+    guide_links = '<ul class="pages"><li>'+link(base+'results/populations/',populations.TITLE)+'</li>'+''.join('<li>'+link(base+'results/'+g['slug']+'/',g['title'])+'</li>' for g in guides)+'</ul>'
     explore_link = link(base+'results/assessments/', 'Search all seven scientific assessment categories')
     chart_title='Compare species at risk by province, territory and ocean'
     chart_link=link(base+'results/regions/',chart_title)
@@ -109,7 +112,7 @@ def build(root=ROOT):
     render('results/',c['directoryTitle'],c['description'],directory)
     body=(web/'search.html').read_text()
     terms = json.dumps(comparisons.wider_terms(assessments, allrows),sort_keys=True)
-    body=body.replace('{{WIDER}}',esc(terms))
+    body=body.replace('{{WIDER}}',esc(terms)).replace('{{PAIRS}}',esc(json.dumps(sorted(named))))
     for token,value in {'HEADING':esc(c['name']),'DESCRIPTION':esc(c['description']),'GROUP':esc(c['columns'][1]),'FACET':esc(c['columns'][c['facetIndex']]),'EXAMPLE':esc(c['example']),'RESULTS':links()+'<h2>Compare scientific assessments</h2><p>'+explore_link+'</p>'+guide_links,'TOTAL':fmt(snap['count']),'SNAP':esc(snap['period'])}.items():body=body.replace('{{'+token+'}}',value)
     examples=[]
     for example in c['examples']:

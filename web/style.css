@@ -90,3 +90,21 @@ form {grid-template-columns:1.3fr 1.1fr .9fr 1fr}
 
 #found:focus {outline:none}
 #form,#compare {scroll-margin-top:1rem}
+
+header .atlas {display:flex;align-items:center;gap:.55rem;text-decoration:none}
+header .atlas img {width:2.4rem;height:2.4rem}
+#pick-name:not([hidden]) {display:block;max-width:32rem;font-weight:bold;margin-top:1rem}
+#pick-name select,.pair select {display:block;width:100%;max-width:100%;font:inherit;font-weight:400;margin:.3rem 0 .6rem}
+.population {scroll-margin-top:1rem;overflow-wrap:anywhere}
+.population h2 {margin-top:1rem}
+.dots {list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.5rem 1rem}
+.dots span {display:flex;flex-wrap:wrap;gap:3px;margin-top:.2rem}
+.dots i {width:.8rem;height:.8rem;border-radius:2px;background:var(--tone)}
+.pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.pair label {font-weight:bold}
+.pair [data-status],.entries li {border:1px solid var(--line);border-top:.35rem solid var(--tone);padding:1rem;background:white;border-radius:.45rem}
+.pair p,.entries p {margin:.4rem 0}
+.pair h3 {font-family:Georgia,serif;font-size:1.4rem}
+.scope-note {margin:1.5rem 0;background:#e9f2df;padding:1rem 1.25rem;border-radius:.5rem}
+.scope-note h2 {margin-top:0}
+@media(max-width:640px){.pair{grid-template-columns:minmax(0,1fr)}header{flex-wrap:wrap}}
