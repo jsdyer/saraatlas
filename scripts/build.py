@@ -10,6 +10,7 @@ from xml.etree import ElementTree as ET
 from search_metadata import add_search_metadata
 from regions import chart
 import populations
+import global_risk
 import comparisons
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -68,6 +69,11 @@ def build(root=ROOT):
         shell=(web/'page.html').read_text()
         for token,value in {'TITLE':esc(title),'DESCRIPTION':esc(desc),'PREFIX':prefix,'CSS':prefix+'style.css','NAME':esc(c['name']),'TOOL':base,'BODY':body,'SOURCES':sources,'NOTE':esc(c['note']),'RELATED':related,'SLUG':tool['id'],'EDITION':esc(snap['period'])+' · Source checked '+esc(snap['checked_at'][:10]),'SOURCE_REPO':esc(tool['source'])}.items():
             shell=shell.replace('{{'+token+'}}',value)
+        tabs = [('', 'Federal listings'), ('results/populations/', 'Populations'),
+                ('results/global/', 'Canada & world'), ('results/regions/', 'Regions')]
+        markup = ''.join('<a href="' + prefix + slug + '"' + (' aria-current="page"' if slug == route else '')
+                         + '>' + esc(label) + '</a>' for slug, label in tabs)
+        shell=shell.replace('{{TABS}}',markup)
         if route:
             shell=shell.replace('</head>','<link rel="canonical" href="'+base+route+'"></head>')
         else:
@@ -76,9 +82,14 @@ def build(root=ROOT):
     guides = read(web/'comparisons.json')
     assessments = read(web/'data/assessments.json')
     named = populations.groups(assessments)
+    red_list = read(root/'scripts/global-categories.json')
+    render('results/global/', global_risk.TITLE, global_risk.DESCRIPTION,
+           global_risk.page(assessments, red_list, c['inputs']['ranges'], named, c['globalExamples']))
+    check = {k:red_list[k] for k in ('version','checked_at')}
+    (dist/'data/global-check.json').write_text(json.dumps(check)+'\n')
     render('results/populations/',populations.TITLE,populations.DESCRIPTION,populations.page(named,c['populationExamples']))
     comparisons.publish(render, assessments, guides, allrows, named)
-    guide_links = '<ul class="pages"><li>'+link(base+'results/populations/',populations.TITLE)+'</li>'+''.join('<li>'+link(base+'results/'+g['slug']+'/',g['title'])+'</li>' for g in guides)+'</ul>'
+    guide_links = '<ul class="pages"><li>'+link(base+'results/global/',global_risk.TITLE)+'</li><li>'+link(base+'results/populations/',populations.TITLE)+'</li>'+''.join('<li>'+link(base+'results/'+g['slug']+'/',g['title'])+'</li>' for g in guides)+'</ul>'
     explore_link = link(base+'results/assessments/', 'Search all seven scientific assessment categories')
     chart_title='Compare species at risk by province, territory and ocean'
     chart_link=link(base+'results/regions/',chart_title)

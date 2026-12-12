@@ -45,3 +45,34 @@ class GlobalMatches(TestCase):
         self.assertEqual(len(calls), 3)
         with self.assertRaises(ValueError):
             collect(self.rows, {}, lambda p: fetch(p) if p.startswith('information') else None, lambda _: None)
+
+    def test_new_name_between_versions(self):
+        pending = 'Other species'
+        rows = self.rows + [{'latin': pending, 'population': 'West'}]
+        calls = []
+        def fetch(path):
+            calls.append(path)
+            if path.startswith('information/'):
+                return {'red_list_version': '2026-1'}
+            return self.data
+        old = {'version': '2026-1', 'categories': {pending: None}}
+        capture = collect(rows, old, fetch, lambda _: None)
+        self.assertIsNone(capture['categories'][pending])
+        self.assertEqual(capture['categories'][self.name]['category'], 'VU')
+        self.assertEqual(calls[1:], ['taxa/scientific_name?genus_name=Example&species_name=species'])
+
+    def test_global_page_has_no_api_payload(self):
+        import json
+        from build import build, ROOT
+        build()
+        metadata = json.loads((ROOT/'dist/data/global-check.json').read_text())
+        self.assertEqual(set(metadata), {'checked_at', 'version'})
+        html = (ROOT/'dist/results/global/index.html').read_text()
+        self.assertIn('https://coolcode.ca/saraatlas/results/global/', (ROOT/'dist/sitemap.xml').read_text())
+        self.assertIn('data-latin="Orcinus orca"', html)
+        self.assertIn('https://www.iucnredlist.org/species/', html)
+        self.assertIn(metadata['version'], html)
+        self.assertIn(metadata['checked_at'][:10], html)
+        for value in ['IUCN_REDLIST_TOKEN', 'sis_id', 'taxon_scientific_name']:
+            self.assertNotIn(value, html)
+        self.assertFalse((ROOT/'dist/global-categories.json').exists())

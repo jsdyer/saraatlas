@@ -1,7 +1,7 @@
 {
   "id": "saraatlas",
   "title": "SARA Atlas",
-  "description": "Find Canadian wildlife at risk. Compare flycatchers, see which animals are extinct worldwide or gone from Canada, and separate lost populations from entire species.",
+  "description": "Compare Canadian wildlife populations and global extinction risk. Explore annual GBIF records, regional ranges and federal legal listings.",
   "category": "places",
   "icon": "map",
   "tags": [
@@ -25,21 +25,29 @@
     "Passenger Pigeon",
     "grizzly bears",
     "Atlantic salmon",
-    "Not at Risk"
+    "Not at Risk",
+    "IUCN Red List",
+    "GBIF",
+    "global extinction risk",
+    "biodiversity"
   ],
   "url": "/saraatlas/",
   "source": "https://github.com/jsdyer/saraatlas",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "snapshot",
-    "detail": "Schedule 1, Parks Canada records and the seven assessment categories in COSEWIC’s May 2025 report."
+    "mode": "mixed",
+    "detail": "Schedule 1, Parks Canada, COSEWIC’s May 2025 tables, IUCN global categories and on-demand GBIF occurrence counts."
   },
   "result_directory": {
     "path": "results/",
     "title": "Canadian wildlife assessments, extinctions and federal listings"
   },
   "use_cases": [
+    {
+      "path": "results/global/",
+      "title": "How does risk in Canada compare with global extinction risk?"
+    },
     {
       "path": "results/populations/",
       "title": "Can the same animal have different risk ratings in Canada?"

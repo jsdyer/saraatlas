@@ -35,6 +35,7 @@
     "COSEWIC 2025 geographic range",
     "Range type in the report"
   ],
+  "globalExamples": ["Orcinus orca", "Ursus arctos", "Salmo salar", "Balaenoptera musculus"],
   "populationExamples": ["Killer Whale", "Grizzly Bear", "Atlantic Salmon", "Caribou", "Sockeye Salmon"],
   "groupLabel": "Statuses",
   "facetIndex": 2,
@@ -117,7 +118,7 @@
     "assessments": "https://www.pc.gc.ca/apps/bos/CSV/BOSQ1_E.csv",
     "ranges": "https://www.canada.ca/en/environment-climate-change/services/species-risk-public-registry/publications/canadian-wildlife-species-risk-2025.html"
   },
-  "sourceLine": "Schedule 1, Parks Canada records and the seven assessment categories in COSEWIC’s May 2025 report.",
+  "sourceLine": "Schedule 1, Parks Canada, COSEWIC’s May 2025 tables, IUCN global categories and on-demand GBIF occurrence counts.",
   "directoryTitle": "Canadian species by legal status and taxon",
   "cron": "43 8 * * 2",
   "example": "caribou",
