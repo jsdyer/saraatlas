@@ -113,7 +113,7 @@
     ]
   ],
   "inputs": {
-    "law": "https://laws-lois.justice.gc.ca/eng/XML/S-15.3.xml",
+    "law": "https://raw.githubusercontent.com/justicecanada/laws-lois-xml/main/eng/acts/S-15.3.xml",
     "assessments": "https://www.pc.gc.ca/apps/bos/CSV/BOSQ1_E.csv",
     "ranges": "https://www.canada.ca/en/environment-climate-change/services/species-risk-public-registry/publications/canadian-wildlife-species-risk-2025.html"
   },
