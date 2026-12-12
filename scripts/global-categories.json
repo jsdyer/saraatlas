@@ -1,0 +1,322 @@
+{
+  "version": "2026-2",
+  "checked_at": "2026-12-12T10:56:11+00:00",
+  "categories": {
+    "Acipenser fulvescens": {
+      "category": "EN",
+      "citation": "https://www.iucnredlist.org/species/223/58134229"
+    },
+    "Acipenser oxyrinchus": {
+      "category": "VU",
+      "citation": "https://www.iucnredlist.org/species/245/2785934"
+    },
+    "Acipenser transmontanus": {
+      "category": "VU",
+      "citation": "https://www.iucnredlist.org/species/234/97440736"
+    },
+    "Acroloxus coloradensis": {
+      "category": "NT",
+      "citation": "https://www.iucnredlist.org/species/315/62821344"
+    },
+    "Aflexia rubranura": null,
+    "Ambystoma mavortium": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/199970/196342549"
+    },
+    "Ambystoma tigrinum": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/83293207/196342827"
+    },
+    "Ammocrypta pellucida": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/8134/2757535"
+    },
+    "Anaxyrus boreas": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/181488862/197445871"
+    },
+    "Apodemia mormo": null,
+    "Balaena mysticetus": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/2467/50347659"
+    },
+    "Balaenoptera borealis": {
+      "category": "VU",
+      "citation": "https://www.iucnredlist.org/species/2475/252416495"
+    },
+    "Balaenoptera musculus": {
+      "category": "EN",
+      "citation": "https://www.iucnredlist.org/species/2477/156923585"
+    },
+    "Balaenoptera physalus": {
+      "category": "VU",
+      "citation": "https://www.iucnredlist.org/species/2478/50349982"
+    },
+    "Bucephala islandica": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/22680459/180118783"
+    },
+    "Carcharodon carcharias": {
+      "category": "VU",
+      "citation": "https://www.iucnredlist.org/species/3855/212629880"
+    },
+    "Cetorhinus maximus": {
+      "category": "EN",
+      "citation": "https://www.iucnredlist.org/species/4292/194720078"
+    },
+    "Cirsium scariosum": null,
+    "Contia tenuis": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/90066866/90067130"
+    },
+    "Coregonus clupeaformis": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/202633/15363476"
+    },
+    "Coregonus lavaretus": null,
+    "Cottus aleuticus": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/202649/15363407"
+    },
+    "Couesius plumbeus": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/202072/15362291"
+    },
+    "Delphinapterus leucas": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/6335/50352346"
+    },
+    "Dermochelys coriacea": {
+      "category": "VU",
+      "citation": "https://www.iucnredlist.org/species/6494/43526147"
+    },
+    "Desmognathus fuscus": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/78904880/58035807"
+    },
+    "Desmognathus ochrophaeus": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/59253/193364750"
+    },
+    "Eleocharis geniculata": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/164219/140400096"
+    },
+    "Emydoidea blandingii": {
+      "category": "EN",
+      "citation": "https://www.iucnredlist.org/species/7709/155088836"
+    },
+    "Erioderma pedicellatum": {
+      "category": "CR",
+      "citation": "https://www.iucnredlist.org/species/43995/10839336"
+    },
+    "Erynnis martialis": null,
+    "Eschrichtius robustus": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/8097/50353881"
+    },
+    "Fundulus diaphanus": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/202381/18233141"
+    },
+    "Gadus morhua": {
+      "category": "VU",
+      "citation": "https://www.iucnredlist.org/species/8784/12931575"
+    },
+    "Gyrinophilus porphyriticus": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/59282/193373844"
+    },
+    "Hippoglossoides platessoides": {
+      "category": "EN",
+      "citation": "https://www.iucnredlist.org/species/18214783/162705101"
+    },
+    "Histrionicus histrionicus": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/22680423/132527785"
+    },
+    "Hybognathus hankinsoni": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/202111/18232466"
+    },
+    "Hyperoodon ampullatus": {
+      "category": "NT",
+      "citation": "https://www.iucnredlist.org/species/10707/50357742"
+    },
+    "Ichthyomyzon castaneus": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/202617/18236707"
+    },
+    "Ichthyomyzon fossor": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/202618/18236352"
+    },
+    "Ichthyomyzon unicuspis": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/202621/76578043"
+    },
+    "Ictiobus cyprinellus": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/202127/18234087"
+    },
+    "Isurus oxyrinchus": {
+      "category": "EN",
+      "citation": "https://www.iucnredlist.org/species/39341/2903170"
+    },
+    "Lampetra richardsoni": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/202630/18236331"
+    },
+    "Lepomis peltastes": null,
+    "Leucoraja ocellata": {
+      "category": "EN",
+      "citation": "https://www.iucnredlist.org/species/161631/124518400"
+    },
+    "Lithobates pipiens": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/79079800/3072377"
+    },
+    "Macrhybopsis storeriana": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/202153/18233919"
+    },
+    "Malacoraja senta": {
+      "category": "VU",
+      "citation": "https://www.iucnredlist.org/species/161477/124492029"
+    },
+    "Morone saxatilis": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/192942/46956781"
+    },
+    "Myoxocephalus quadricornis": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/14214/135089892"
+    },
+    "Myoxocephalus thompsonii": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/202671/18233813"
+    },
+    "Necturus maculosus": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/88373148/199271045"
+    },
+    "Oceanodroma leucorhoa": null,
+    "Oncorhynchus kisutch": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/202638/18228780"
+    },
+    "Oncorhynchus mykiss": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/166481/18229476"
+    },
+    "Oncorhynchus nerka": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/135301/4071001"
+    },
+    "Oncorhynchus tshawytscha": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/202639/18231664"
+    },
+    "Orcinus orca": {
+      "category": "DD",
+      "citation": "https://www.iucnredlist.org/species/15421/50368125"
+    },
+    "Osmerus mordax": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/202413/18229730"
+    },
+    "Pantherophis spiloides": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/90069659/90069671"
+    },
+    "Pantherophis vulpinus": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/90069683/90069697"
+    },
+    "Pantosteus jordani": null,
+    "Percina copelandi": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/202574/18234256"
+    },
+    "Percina shumardi": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/202593/18234970"
+    },
+    "Phocoena phocoena": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/17027/247632759"
+    },
+    "Plestiodon fasciatus": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/64227/12756007"
+    },
+    "Prosopium coulterii": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/202642/18231034"
+    },
+    "Pseudacris triseriata": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/55899/193395385"
+    },
+    "Psilocarphus brevissimus": {
+      "category": "DD",
+      "citation": "https://www.iucnredlist.org/species/64322054/67730602"
+    },
+    "Quadrula quadrula": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/277202375/277202406"
+    },
+    "Rangifer tarandus": {
+      "category": "VU",
+      "citation": "https://www.iucnredlist.org/species/29742/22167140"
+    },
+    "Rotala ramosior": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/64323857/67730707"
+    },
+    "Salmo salar": {
+      "category": "NT",
+      "citation": "https://www.iucnredlist.org/species/19855/67373433"
+    },
+    "Salvelinus confluentus": {
+      "category": "VU",
+      "citation": "https://www.iucnredlist.org/species/19875/308573317"
+    },
+    "Satyrium semiluna": null,
+    "Sclerophora peronella": null,
+    "Sebastes fasciatus": {
+      "category": "EN",
+      "citation": "https://www.iucnredlist.org/species/20084/9144739"
+    },
+    "Sebastes mentella": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/154816/115238709"
+    },
+    "Sebastes ruberrimus": null,
+    "Smilax rotundifolia": null,
+    "Solidago speciosa": null,
+    "Spirinchus thaleichthys": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/184099/18233586"
+    },
+    "Squalus acanthias": {
+      "category": "VU",
+      "citation": "https://www.iucnredlist.org/species/91209505/124551959"
+    },
+    "Teloschistes chrysophthalmus": null,
+    "Thaleichthys pacificus": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/202415/18236183"
+    },
+    "Thamnophis sauritus": null,
+    "Tyto alba": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/22688504/280909370"
+    },
+    "Urophycis tenuis": null,
+    "Ursus arctos": {
+      "category": "LC",
+      "citation": "https://www.iucnredlist.org/species/41688/121229971"
+    }
+  }
+}
