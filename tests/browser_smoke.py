@@ -26,6 +26,14 @@ try:
         page.locator('#region').select_option('Nunavut')
         expect(page.locator('#rows li').first).to_contain_text('Nunavut')
         assert 'region=Nunavut' in page.url
+        # Removing a single field keeps the other selections and share link.
+        page.locator('#facet').select_option('Birds')
+        expect(page.locator('#selected button')).to_have_count(2)
+        page.get_by_role('button',name='Remove Wildlife group: Birds').click()
+        expect(page.locator('#facet')).to_have_value('')
+        assert 'region=Nunavut' in page.url and 'facet=' not in page.url
+        assert 'region=Nunavut' in page.locator('#share').get_attribute('href')
+        assert int(page.inner_text('#tally')) > 0
         page.reload()
         expect(page.locator('#region')).to_have_value('Nunavut')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
@@ -34,6 +42,12 @@ try:
         base='http://127.0.0.1:'+str(server.server_port)
         for width in (320,1200):
             page.set_viewport_size({'width':width,'height':840})
+            page.goto(base)
+            page.locator('.plate').click()
+            expect(page.locator('#species')).to_have_value('Killer Whale')
+            page.goto(base)
+            page.locator('.guide-header a').click()
+            expect(page.locator('#query')).to_have_value('Monarch')
             page.goto(base)
             page.locator('.examples a').first.click()
             expect(page.locator('#rows li').first).to_contain_text('Killer Whale')

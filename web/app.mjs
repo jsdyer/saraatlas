@@ -78,13 +78,36 @@ async function main() {
     if (page) p.set('page',page+1);
     return location.pathname+(p.size?'?'+p:'')+'#matches';
   }
+  const labels={q:'Keyword',facet:'Wildlife group',region:'Assessed range',group:'Federal status'};
+  const chips=$('selected');
+  function showFilters(filters) {
+    const active=keys.filter(k=>filters[k]);
+    chips.hidden=!active.length;
+    chips.replaceChildren(...active.map(k=>{
+      const chip=el('button',filters[k]);
+      chip.type='button';
+      chip.setAttribute('aria-label','Remove '+labels[k]+': '+filters[k]);
+      chip.title='Remove '+labels[k].toLowerCase();
+      const remove=el('span','×');
+      remove.setAttribute('aria-hidden','true');
+      chip.append(remove);
+      chip.onclick=()=>{
+        fields[k].value='';
+        update(true);
+        (chips.querySelector('button') || status).focus({preventScroll:true});
+      };
+      return chip;
+    }));
+  }
   function draw() {
     const filters = values();
     const result = selection(rows,filters,cfg.aliases);
     found = result.found;
     page = Math.max(0,Math.min(page,Math.ceil(found.length/take)-1));
-    $('heading').textContent = Object.values(filters).filter(Boolean).join(' · ') || 'All federal listings';
+    $('heading').textContent = Object.values(filters).some(Boolean) ? 'Matching listings' : 'All federal listings';
     const n = found.length, start = page*take;
+    $('tally').textContent=n.toLocaleString('en-CA');
+    showFilters(filters);
     status.textContent = n ? n+' matching '+(n===1?'entry':'entries')+(n>take?' · Showing '+(start+1)+'–'+Math.min(start+take,n):'') :
       'No matches. Clear a filter or try a shorter name. A missing range can also hide an entry.';
     const key = filters.q.toLowerCase();
