@@ -1,5 +1,6 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import csv
 import os
 from pathlib import Path
 import threading
@@ -42,6 +43,34 @@ try:
         base='http://127.0.0.1:'+str(server.server_port)
         for width in (320,1200):
             page.set_viewport_size({'width':width,'height':840})
+            page.goto(base)
+            page.locator('#add-region').click()
+            expect(page.locator('#areas [data-area=both]')).to_have_attribute('aria-pressed','true')
+            count=int(page.locator('#areas [data-area=both] strong').inner_text())
+            assert count>0
+            expect(page.locator('#rows li').first.locator('mark')).to_have_count(2)
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            with page.expect_download() as download:
+                page.locator('#csv').click()
+            with download.value.path().open(encoding='utf-8-sig',newline='') as data:
+                exported=list(csv.DictReader(data))
+            assert len(exported)==count
+            compared=[page.input_value('#'+key) for key in ['region','other']]
+            for item in exported:
+                places=item['COSEWIC 2025 geographic range'].split(', ')
+                assert all(place in places for place in compared)
+            page.locator('#areas [data-area=second]').click()
+            assert 'area=second' in page.locator('#share').get_attribute('href')
+            page.reload()
+            expect(page.locator('#areas [data-area=second]')).to_have_attribute('aria-pressed','true')
+            page.locator('#ocean').click()
+            expect(page.locator('#region')).to_have_value('Pacific Ocean')
+            expect(page.locator('#other')).to_have_value('Atlantic Ocean')
+            expect(page.locator('#rows')).to_contain_text('Red-necked Phalarope')
+            page.locator('#stop').click()
+            expect(page.locator('#pair')).to_be_hidden()
+            expect(page.locator('#region')).to_have_value('Pacific Ocean')
+            assert 'area=' not in page.url and 'other=' not in page.url
             page.goto(base)
             page.locator('.plate').click()
             expect(page.locator('#species')).to_have_value('Killer Whale')

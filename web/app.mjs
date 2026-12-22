@@ -1,8 +1,8 @@
-import {places, selection, sourceLink} from './model.mjs';
+import {places, selection, sourceLink, listingsCsv} from './model.mjs?v=flora2';
 const $ = id => document.getElementById(id);
 const terms = JSON.parse($('broader').dataset.terms);
 const pairs = new Set(JSON.parse($('broader').dataset.pairs));
-const keys = ['q','region','facet','group'];
+const keys = ['q','region','other','facet','group'];
 const fields = Object.fromEntries(keys.map(k => [k, $(k === 'q' ? 'query' : k)]));
 const status = $('status'), output = $('rows'), take = 20;
 const el = (tag,text,cls) => {
@@ -27,9 +27,16 @@ function card(row,cfg) {
   if (pop && pop !== 'Whole listed entry') item.append(el('strong',pop));
   item.append(el('p',kind+' · '+latin,'edition'));
   const historical = type === 'Historical range of occurrence';
-  const range = el('p');
+  const range = el('p','', 'reported');
   range.append(el('strong',historical?'Historical range only. ':area?'Reported range. ':'Range unavailable. '),
-    area || 'No unique match in the 2025 range tables.');
+    area ? '' : 'No unique match in the 2025 range tables.');
+  if (area) {
+    const selected = [fields.region.value,fields.other.value];
+    area.split(', ').forEach((place,i)=>{
+      if (i) range.append(', ');
+      range.append(!historical && selected.includes(place) ? el('mark',place) : place);
+    });
+  }
   item.append(range);
   const term = Object.hasOwn(terms,name) && terms[name];
   if (term && term.length > 2) {
@@ -60,25 +67,40 @@ function card(row,cfg) {
 }
 
 async function main() {
-  const [cfg,index] = await Promise.all([read('config.json'),read('data/index.json')]);
+  const [cfg,index] = await Promise.all([read('config.json?v=flora2'),read('data/index.json')]);
   const rows = (await Promise.all(index.groups.map(g => read('data/'+g.file)))).flat()
     .sort((a,b)=>a[0].localeCompare(b[0]) || a[4].localeCompare(b[4]));
   const statuses = Object.keys(cfg.meanings);
   const names = [...new Set(rows.map(r=>r[0]))];
   const regions = [...new Set(rows.flatMap(places))].sort();
   const mapped = rows.filter(r=>places(r).length).length;
-  for (const [key,list] of [['group',statuses],['region',regions],['facet',[...new Set(rows.map(r=>r[2]))].sort()]]) {
+  for (const [key,list] of [['group',statuses],['region',regions],['other',regions],['facet',[...new Set(rows.map(r=>r[2]))].sort()]]) {
     for (const v of list) fields[key].add(new Option(v,v));
   }
-  let page = 0, found = [];
+  $('names').append(...names.map(name=>new Option(name,name)));
+  let page = 0, found = [], area = 'both';
+  const region = fields.region, other = fields.other;
+  const preferred = [...new Set(cfg.rangeExample ?? [])].filter(r=>regions.includes(r));
+  const options = [...new Set([...preferred,...regions])];
+  $('add-region').disabled = regions.length < 2;
+  if (preferred.length === 2) {
+    const [first,second] = preferred;
+    const count = selection(rows,{region:first,other:second}).found.length;
+    const params = new URLSearchParams({region:first,other:second,area:'both'});
+    $('coasts').href = '?'+params+'#matches';
+    $('cross-question').textContent = count+' federal '+(count===1?'listing':'listings')+
+      ' with assessed ranges in both '+first+' and '+second;
+    $('coasts').hidden = false;
+  }
   function values() {return Object.fromEntries(keys.map(k=>[k,fields[k].value.trim()]));}
   function url(changes={}) {
     const p = new URLSearchParams();
     for (const [k,v] of Object.entries({...values(),...changes})) if (v) p.set(k,v);
+    if (other.value) p.set('area',area);
     if (page) p.set('page',page+1);
     return location.pathname+(p.size?'?'+p:'')+'#matches';
   }
-  const labels={q:'Keyword',facet:'Wildlife group',region:'Assessed range',group:'Federal status'};
+  const labels={q:'Keyword',facet:'Wildlife group',region:'Assessed range',other:'Second place',group:'Federal status'};
   const chips=$('selected');
   function showFilters(filters) {
     const active=keys.filter(k=>filters[k]);
@@ -93,23 +115,49 @@ async function main() {
       chip.append(remove);
       chip.onclick=()=>{
         fields[k].value='';
+        if (k==='region' && other.value) {
+          region.value=other.value;
+          other.value='';
+        }
+        if (k==='region'||k==='other') area='both';
         update(true);
         (chips.querySelector('button') || status).focus({preventScroll:true});
       };
       return chip;
     }));
   }
+  function showPair(counts) {
+    const paired = Boolean(other.value);
+    $('first-label').textContent = paired ? 'First place' : '2025 assessed range';
+    $('other-label').hidden = $('pair').hidden = !paired;
+    $('add-region').hidden = paired;
+    for (const opt of region.options) opt.disabled = paired && opt.value===other.value;
+    for (const opt of other.options) opt.disabled = Boolean(opt.value) && opt.value===region.value;
+    if (!paired) return;
+    const labels = {first:region.value+' alone',both:'Both places',second:other.value+' alone'};
+    $('scope').textContent='2025 assessed ranges · '+region.value+' and '+other.value;
+    for (const button of $('areas').children) {
+      const id=button.dataset.area;
+      button.replaceChildren(el('strong',counts[id]),el('span',labels[id]));
+      button.setAttribute('aria-pressed',String(id===area));
+    }
+  }
   function draw() {
     const filters = values();
-    const result = selection(rows,filters,cfg.aliases);
+    const result = selection(rows,{...filters,area},cfg.aliases);
+    showPair(result.areas);
+    $('csv').disabled = !result.found.length;
+    $('copy').textContent='Copy link';
     found = result.found;
     page = Math.max(0,Math.min(page,Math.ceil(found.length/take)-1));
-    $('heading').textContent = Object.values(filters).some(Boolean) ? 'Matching listings' : 'All federal listings';
+    $('heading').textContent = filters.other ? 'Compare ranges' :
+      Object.values(filters).some(Boolean) ? 'Matching listings' : 'All federal listings';
     const n = found.length, start = page*take;
     $('tally').textContent=n.toLocaleString('en-CA');
     showFilters(filters);
     status.textContent = n ? n+' matching '+(n===1?'entry':'entries')+(n>take?' · Showing '+(start+1)+'–'+Math.min(start+take,n):'') :
       'No matches. Clear a filter or try a shorter name. A missing range can also hide an entry.';
+    if (!n && filters.other) status.textContent='No matches for this part of the comparison. Select a different range above or clear a filter.';
     const key = filters.q.toLowerCase();
     const term = Object.hasOwn(cfg.aliases,key) ? cfg.aliases[key] : filters.q;
     const more = $('broader');
@@ -137,9 +185,9 @@ async function main() {
       bars.append(button);
     }
     $('range-note').textContent=filters.region ?
-      'Includes entries whose 2025 assessed range names this region. Missing and historical ranges are excluded. The status is federal.' :
+      'The 2025 range filter excludes missing and historical ranges. Status is federal.' :
       '';
-    $('coverage').textContent='Each separately listed population counts once. The place filter uses broad ranges in the 2025 report. '+mapped+' of '+rows.length+
+    $('coverage').textContent='Keywords can match historical ranges. Each separately listed population counts once. The place filter uses broad ranges in the 2025 report. '+mapped+' of '+rows.length+
       ' entries have a matched range. Historical and unmatched entries stay in the nationwide list. A range cannot confirm a local sighting.';
     $('share').href=url();
     output.replaceChildren(...found.slice(start,start+take).map(r=>card(r,cfg)));
@@ -157,24 +205,69 @@ async function main() {
     for(const k of keys) fields[k].value=p.get(k)||'';
     const invalid=keys.filter(k=>p.get(k)&&!fields[k].value);
     for(const k of invalid)fields[k].value='';
+    if (other.value && (!region.value || region.value===other.value)) {
+      invalid.push('other');other.value='';
+    }
+    if (p.has('area') && !(other.value && ['first','second','both'].includes(p.get('area')))) invalid.push('area');
+    area=other.value && ['first','second'].includes(p.get('area')) ? p.get('area') : 'both';
     page=/^[1-9]\d*$/.test(p.get('page')) ? Number(p.get('page'))-1 : 0;
     draw();
     if(invalid.length)status.prepend('An unknown filter was cleared. ');
   }
   window.addEventListener('popstate',restore);
-  for(const k of keys)fields[k].addEventListener(k==='q'?'input':'change',()=>update());
+  for(const k of keys) fields[k].addEventListener(k==='q'?'input':'change',()=>{
+    if (!region.value) other.value='';
+    if (k==='region'||k==='other') area='both';
+    update();
+    if (k==='other' && !other.value) $('add-region').focus({preventScroll:true});
+  });
+  $('add-region').onclick=()=>{
+    if (!region.value) region.value=options[0];
+    other.value=options.find(value=>value!==region.value);
+    area='both';
+    update(true);
+    other.focus({preventScroll:true});
+  };
+  $('stop').onclick=()=>{
+    other.value='';
+    update(true);
+    $('add-region').focus();
+  };
+  for (const button of $('areas').children) button.onclick=()=>{
+    area=button.dataset.area;
+    update(true);
+  };
+  $('copy').onclick=async()=>{
+    const target=$('share').href;
+    try {
+      await navigator.clipboard.writeText(target);
+      if ($('share').href===target) $('copy').textContent='Link copied';
+    } catch {
+      $('share').classList.remove('sr');
+      $('share').focus();
+    }
+  };
+  $('csv').onclick=()=>{
+    const csv=listingsCsv(found,cfg,index);
+    const href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));
+    const a=link('CSV',href);
+    a.download='sara-atlas-listings.csv';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(href),30000);
+  };
   $('form').onsubmit=e=>{e.preventDefault();update(true,true);};
   $('clear').onclick=()=>{for(const k of keys)fields[k].value='';update(true);fields.q.focus();};
   $('surprise').disabled=false;
   $('surprise').onclick=()=>{
-    const other=names.filter(v=>v!==fields.q.value);
+    const choices=names.filter(v=>v!==fields.q.value);
     for(const k of keys)fields[k].value='';
-    fields.q.value=other[Math.floor(Math.random()*other.length)]||names[0];
+    fields.q.value=choices[Math.floor(Math.random()*choices.length)]||names[0];
     update(true,true);
   };
   for(const [id,step] of [['prev',-1],['next',1]])$(id).onclick=()=>{
     page+=step;update(true,true,true);status.focus();
   };
+  $('share').classList.add('sr');
   restore();
   if(location.hash==='#matches')$('matches').focus();
 }

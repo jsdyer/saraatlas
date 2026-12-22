@@ -1,24 +1,37 @@
 <section class="coast" aria-labelledby="title">
   <div class="caption">
-    <p class="kicker">Canadian wildlife</p>
-    <h1 id="title">Which species are at risk?</h1>
-    <p class="intro"><a href="#form">Search the federal Species at Risk Act (SARA)</a> or compare scientific assessments.</p>
+    <p class="kicker">A field guide to Canadian wildlife</p>
+    <h1 id="title">SARA <em>Atlas</em></h1>
+    <p class="intro">Which species are at risk? Explore Canada’s Species at Risk Act listings by name or place.</p>
+    <form id="form" role="search">
+      <label for="query"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span class="sr">Name or keyword</span></label>
+      <input id="query" type="search" placeholder="Species or keyword" autocomplete="off" list="names">
+      <button type="submit" id="find">Search<span id="tally" aria-hidden="true"></span></button>
+      <datalist id="names"></datalist>
+    </form>
+    <div class="shortcuts">
+      <a href="?q=orca#matches">Orcas</a><a href="?q=Monarch#matches">Monarch</a><a href="?q=Caribou#matches">Caribou</a>
+      <button type="button" id="surprise" disabled><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"><path d="M3 6c9 0 9 12 17 12m-3-3 3 3-3 3m0-18 3 3-3 3m3-3c-3 0-4 1-6 3M3 18c3 0 4-1 6-3"/></svg> Surprise me</button>
+    </div>
   </div>
   <a class="plate" href="./results/populations/?name=Killer+Whale" aria-label="Compare killer whale populations">
+    <img alt="" src="./field.webp" width="1200" height="800" fetchpriority="high">
     <span>Compare orcas →</span>
   </a>
 </section>
+{{NAV}}
 <section class="finder" aria-label="Explore federal listings">
-<form id="form" role="search">
-<label>Name or keyword<input id="query" type="search" placeholder="Try orca or a scientific name" autocomplete="off"></label>
-<label>2025 assessed range<select id="region"><option value="">Anywhere in Canada</option></select></label>
-<label>Wildlife group<select id="facet"><option value="">All groups</option></select></label>
-<label>Federal status<select id="group"><option value="">All statuses</option></select></label>
-<div class="buttons"><button type="submit" id="find">Search<span id="tally" aria-hidden="true"></span></button><button type="button" class="secondary" id="clear">Clear</button><button type="button" class="secondary" id="surprise" disabled>Surprise me</button></div>
-<a href="#examples" class="guide-jump">Browse examples ↓</a>
-</form>
-<small>Keywords include historical ranges. Filter by assessed range to explore a place.</small>
-<noscript>Open the <a href="./results/">saved lists</a> or <a href="./results/regions/">regional chart</a> to explore without JavaScript.</noscript>
+  <label><span id="first-label">2025 assessed range</span><select id="region"><option value="">All of Canada</option></select></label>
+  <div class="versus">
+    <button type="button" id="add-region" disabled>
+      <svg width="28" height="19" viewBox="0 0 34 22" stroke="currentColor" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="9" stroke-width="2"/><circle cx="23" cy="11" r="9" stroke-width="2"/><path d="M17 5Q12 11 17 17Q22 11 17 5" fill="currentColor"/></svg>Compare places
+    </button>
+    <label hidden id="other-label">Second place<select id="other"><option value="">Stop comparing</option></select></label>
+  </div>
+  <label>Wildlife group<select id="facet"><option value="">All groups</option></select></label>
+  <label>Federal status<select id="group"><option value="">All statuses</option></select></label>
+  <button type="button" id="clear">Clear</button>
+  <noscript>Open the <a href="./results/">saved lists</a> or <a href="./results/regions/">regional chart</a> to explore without JavaScript.</noscript>
 </section>
 <div class="reader">
 <div class="trust"><p data-coolcode-commitments><small>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></small></p></div>
@@ -26,12 +39,30 @@
 <a class="edit-search" href="#form">Edit search ↑</a>
 <h2 id="heading">Federal listings</h2>
 <div id="selected" role="group" aria-label="Remove a filter" hidden></div>
+<div id="pair" hidden>
+  <p id="scope"></p>
+  <div id="areas" role="group" aria-label="Show listings by range">
+    <button data-area="first" type="button"></button>
+    <button data-area="both" type="button"></button>
+    <button data-area="second" type="button"></button>
+  </div>
+  <p class="edition">Each count covers separate federal entries in the two selected places. A range can include other places too. <a href="{{RANGES}}">COSEWIC 2025, tables 6–9</a> · <a href="{{LAW}}">Schedule 1</a></p>
+  <div class="buttons"><button id="stop" type="button">End comparison</button><a id="ocean" href="?region=Pacific+Ocean&amp;other=Atlantic+Ocean&amp;area=both#matches">Try Pacific and Atlantic oceans →</a></div>
+</div>
 <p id="status" aria-live="polite" tabindex="-1">Loading records…</p>
-<p class="also"><a id="broader" data-terms="{{WIDER}}" data-pairs="{{PAIRS}}" href="./results/assessments/">Compare scientific assessments, including Extinct and Not at Risk</a></p>
-<p class="edition">{{SNAP}}</p><p id="range-note"></p>
+<p class="edition" data-coolcode-data-date><a href="{{LAW}}">Schedule 1</a> · {{SNAP}} · Checked {{CHECK}}</p>
+<p id="range-note"></p>
 <div id="statuses" aria-label="Filter by federal status" role="group"></div>
-<details><summary>What the counts and places mean</summary><p id="coverage"></p><a href="./results/regions/">Compare regions</a> · <a href="#sources">Check sources</a></details>
-<p class="buttons"><a id="share" href="#matches">Link to this selection</a> · <a href="#examples">Try another example</a> · <a href="#rows">Skip to records ↓</a></p>
+<div class="buttons" id="actions">
+  <button id="copy" type="button" aria-live="polite">Copy link</button>
+  <a id="share" href="#matches">Link to this selection</a>
+  <button id="csv" type="button" disabled>Download CSV</button>
+  <a href="#examples">Browse examples ↓</a>
+  <a href="#rows">Skip to records ↓</a>
+</div>
+<p class="also"><a id="broader" data-terms="{{WIDER}}" data-pairs="{{PAIRS}}" href="./results/assessments/">Compare scientific assessments, including Extinct and Not at Risk</a></p>
+<details><summary>How we count listings and match places</summary>
+<p id="coverage"></p><a href="./results/regions/">Compare regions</a> · <a href="#sources">Check sources</a></details>
 <ul class="results" id="rows"></ul><nav aria-label="Results pages"><button type="button" id="prev" disabled>Previous</button><button type="button" id="next" disabled>Next</button></nav>
 <a class="return" href="#form">Back to search ↑</a>
 </section>
@@ -40,6 +71,11 @@
     <h2 id="guide-title">Field guide</h2>
     <a href="?q=Monarch#matches" aria-label="Look up the monarch butterfly" title="Look up the monarch butterfly"></a>
   </div>
+<a class="postcard" id="coasts" hidden>
+  <span class="kicker">Coast to coast</span>
+  <strong id="cross-question"></strong>
+  <span>See the shared listings →</span>
+</a>
 <nav id="examples" class="examples" aria-label="Try an example">{{EXAMPLES}}</nav>
 <p class="jump"><a href="./results/regions/">Compare provinces, territories and oceans on a chart →</a></p>
 <aside class="spotlight">
@@ -49,4 +85,4 @@
 <a href="#form" class="return">Back to search ↑</a>
 </aside>
 </div>
-<h2>Browse saved lists</h2>{{RESULTS}}<script type="module" src="./app.mjs?v=field1"></script>
+<h2>Browse saved lists</h2>{{RESULTS}}<script type="module" src="./app.mjs?v=flora2"></script>

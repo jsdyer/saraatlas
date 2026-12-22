@@ -36,6 +36,7 @@
     "Range type in the report"
   ],
   "globalExamples": ["Orcinus orca", "Ursus arctos", "Salmo salar", "Balaenoptera musculus"],
+  "rangeExample": ["British Columbia", "Nova Scotia"],
   "populationExamples": ["Killer Whale", "Grizzly Bear", "Atlantic Salmon", "Caribou", "Sockeye Salmon"],
   "groupLabel": "Statuses",
   "facetIndex": 2,

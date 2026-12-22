@@ -70,10 +70,12 @@ def build(root=ROOT):
         for token,value in {'TITLE':esc(title),'DESCRIPTION':esc(desc),'PREFIX':prefix,'CSS':prefix+'style.css','NAME':esc(c['name']),'TOOL':base,'BODY':body,'SOURCES':sources,'NOTE':esc(c['note']),'RELATED':related,'SLUG':tool['id'],'EDITION':esc(snap['period'])+' · Source checked '+esc(snap['checked_at'][:10]),'SOURCE_REPO':esc(tool['source'])}.items():
             shell=shell.replace('{{'+token+'}}',value)
         tabs = [('', 'Federal listings'), ('results/populations/', 'Populations'),
-                ('results/global/', 'Canada & world'), ('results/regions/', 'Regions')]
+                ('results/global/', 'Canada & world'), ('results/regions/', 'Regions'),
+                ('results/assessments/', 'Assessments'), ('results/', 'Saved lists')]
         markup = ''.join('<a href="' + prefix + slug + '"' + (' aria-current="page"' if slug == route else '')
                          + '>' + esc(label) + '</a>' for slug, label in tabs)
-        shell=shell.replace('{{TABS}}',markup)
+        nav='<nav class="atlas-tabs" aria-label="Explore SARA Atlas">'+markup+'</nav>'
+        shell=shell.replace('<main>','<main>'+nav) if route else shell.replace('{{NAV}}',nav)
         if route:
             shell=shell.replace('</head>','<link rel="canonical" href="'+base+route+'"></head>')
         else:
@@ -123,6 +125,8 @@ def build(root=ROOT):
     render('results/',c['directoryTitle'],c['description'],directory)
     body=(web/'search.html').read_text()
     terms = json.dumps(comparisons.wider_terms(assessments, allrows),sort_keys=True)
+    body=body.replace('{{CHECK}}',esc(snap['checked_at'][:10]))
+    body=body.replace('{{RANGES}}',esc(c['sources'][3][1])).replace('{{LAW}}',esc(c['sources'][0][1]))
     body=body.replace('{{WIDER}}',esc(terms)).replace('{{PAIRS}}',esc(json.dumps(sorted(named))))
     for token,value in {'HEADING':esc(c['name']),'DESCRIPTION':esc(c['description']),'GROUP':esc(c['columns'][1]),'FACET':esc(c['columns'][c['facetIndex']]),'EXAMPLE':esc(c['example']),'RESULTS':links()+'<h2>Compare scientific assessments</h2><p>'+explore_link+'</p>'+guide_links,'TOTAL':fmt(snap['count']),'SNAP':esc(snap['period'])}.items():body=body.replace('{{'+token+'}}',value)
     examples=[]

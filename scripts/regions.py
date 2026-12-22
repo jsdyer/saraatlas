@@ -16,7 +16,7 @@ def chart(rows, config, snap):
     groups = [''] + sorted({r[2] for r in rows})
     counts = {g: {} for g in groups}
     for row in rows:
-        for region in set(places(row)):
+        for region in sorted(set(places(row))):
             for group in ('', row[2]):
                 counts[group].setdefault(region, Counter())[row[1]] += 1
     national = counts['']
